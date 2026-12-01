@@ -31,6 +31,9 @@ import Dashboard from "../admin/pages/Dashboard";
 import Productos from "../admin/pages/Productos";
 import Categorias from "../admin/pages/Categorias";
 import Usuarios from "../admin/pages/Usuarios";
+import Pedidos from "../admin/pages/Pedidos";
+import Descuentos from "../admin/pages/Descuentos";
+import Configuracion from "../admin/pages/Configuracion";
 import Proximamente from "../admin/pages/Proximamente";
 
 export default function AppRouter() {
@@ -75,6 +78,9 @@ export default function AppRouter() {
             <Route path="productos" element={<Productos />} />
             <Route path="categorias" element={<Categorias />} />
             <Route path="usuarios" element={<Usuarios />} />
+            <Route path="pedidos" element={<Pedidos />} />
+            <Route path="descuentos" element={<Descuentos />} />
+            <Route path="configuracion" element={<Configuracion />} />
             <Route path="clientes" element={<Navigate to="/admin/usuarios" replace />} />
             <Route path="*" element={<Proximamente />} />
           </Route>

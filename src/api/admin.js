@@ -97,3 +97,35 @@ export const obtenerPedidosRecientes = (opciones) =>
 
 export const obtenerMasVendidos = (opciones) =>
   dashboard("productos-mas-vendidos", opciones);
+
+// ============ PEDIDOS (admin y vendedor) ============
+export const obtenerPedidos = (opciones) => api("/pedidos", opciones);
+
+// estado: "PENDIENTE" | "EN CAMINO" | "ENTREGADO" | "CANCELADO"
+export const cambiarEstadoPedido = (id, estado) =>
+  api(`/pedidos/${encodeURIComponent(id)}/estado`, {
+    method: "PATCH",
+    body: { estado },
+  });
+
+// ============ DESCUENTOS (solo admin) ============
+export const obtenerDescuentos = (opciones) => api("/descuentos", opciones);
+
+export const crearDescuento = (datos) =>
+  api("/descuentos", { method: "POST", body: datos });
+
+export const actualizarDescuento = (id, datos) =>
+  api(`/descuentos/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: datos,
+  });
+
+export const eliminarDescuento = (id) =>
+  api(`/descuentos/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// ============ CONFIGURACIÓN DE LA TIENDA (solo admin) ============
+export const obtenerConfiguracion = (opciones) =>
+  api("/configuracion", opciones);
+
+export const guardarConfiguracion = (datos) =>
+  api("/configuracion", { method: "PATCH", body: datos });
