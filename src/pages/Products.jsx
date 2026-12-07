@@ -344,7 +344,7 @@ export default function Products() {
 
   return (
     <div className="min-h-screen bg-white font-body text-plum">
-      <section className="mx-auto max-w-[1440px] px-4 pb-20 pt-6 md:px-8">
+      <section className="mx-auto max-w-[1380px] px-4 pb-20 pt-6 md:px-10 xl:px-16">
         <h1 className="sr-only">{titulo}</h1>
 
         {/* Migas de pan + orden + filtros */}
@@ -522,7 +522,7 @@ export default function Products() {
               mensajeVacio={mensajeVacio}
               onReintentar={recargar}
             >
-              <ul className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-4 xl:gap-x-6">
                 {productosVisibles.map((producto, posicion) => (
                   <CatalogoCard
                     key={producto.id}

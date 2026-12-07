@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useFavorito } from "../hooks/useFavoritos";
 import { useAparecer } from "../hooks/useAparecer";
 
@@ -11,27 +11,27 @@ const formatPrice = (value) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-const botonFlecha =
-  "absolute top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-plum/80 transition-colors hover:bg-white/70 hover:text-plum focus-visible:outline focus-visible:outline-2 focus-visible:outline-wine";
-
 // Tarjeta del catálogo por categorías: imagen con esquinas redondeadas,
-// distintivos arriba, flechas siempre visibles y corazón de favoritos.
+// distintivos arriba, segunda imagen al pasar el mouse y corazón de favoritos.
 export default function CatalogoCard({ product, indice: posicionGrilla = 0 }) {
   const [ref, visible] = useAparecer();
   const [sinImagen, setSinImagen] = useState(false);
-  const [indice, setIndice] = useState(0);
+  const [segundaRota, setSegundaRota] = useState(false);
   const [favorito, alternarFavorito] = useFavorito(product.id);
 
   const imagenes = (
     product.images?.length ? product.images : [product.image]
   ).filter(Boolean);
-  const total = imagenes.length;
+  const principal = imagenes[0];
+  // Al pasar el mouse (o enfocar la tarjeta con teclado) la segunda aparece
+  // POR ENCIMA de la primera, que se queda quieta: así no hay un momento con
+  // las dos fotos mezcladas (que parpadea). Espera 150 ms para no reaccionar
+  // cuando el mouse solo pasa de largo.
+  const segunda = segundaRota ? null : (imagenes[1] ?? null);
 
   const descuento = product.oldPrice
     ? Math.round((1 - product.price / product.oldPrice) * 100)
     : null;
-
-  const mover = (paso) => setIndice((valor) => (valor + paso + total) % total);
 
   return (
     <li
@@ -53,18 +53,24 @@ export default function CatalogoCard({ product, indice: posicionGrilla = 0 }) {
             </div>
           ) : (
             <div className="relative aspect-[5/6] w-full">
-              {imagenes.map((url, posicion) => (
+              <img
+                src={principal}
+                alt=""
+                loading="lazy"
+                onError={() => setSinImagen(true)}
+                className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out ${
+                  segunda ? "" : "group-hover:scale-105"
+                }`}
+              />
+              {segunda && (
                 <img
-                  key={url}
-                  src={url}
+                  src={segunda}
                   alt=""
                   loading="lazy"
-                  onError={() => setSinImagen(true)}
-                  className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-105 ${
-                    posicion === indice ? "opacity-100" : "opacity-0"
-                  }`}
+                  onError={() => setSegundaRota(true)}
+                  className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 ease-in-out group-hover:opacity-100 group-hover:delay-150 motion-reduce:group-hover:delay-0 group-focus-within:opacity-100"
                 />
-              ))}
+              )}
             </div>
           )}
         </Link>
@@ -79,27 +85,6 @@ export default function CatalogoCard({ product, indice: posicionGrilla = 0 }) {
           <span className="pointer-events-none absolute right-3 top-3 rounded-md bg-dusty-rose px-2 py-1 text-xs font-semibold text-white">
             -{descuento}%
           </span>
-        )}
-
-        {!sinImagen && total > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={() => mover(-1)}
-              aria-label={`Imagen anterior de ${product.name}`}
-              className={`${botonFlecha} left-1`}
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => mover(1)}
-              aria-label={`Imagen siguiente de ${product.name}`}
-              className={`${botonFlecha} right-1`}
-            >
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          </>
         )}
 
         <button
