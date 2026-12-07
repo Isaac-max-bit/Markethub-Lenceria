@@ -146,7 +146,7 @@
 .password-title a,
 .remember a {
   color: var(--dusty-rose);
-  font-size: 12px;
+  font-size: 13px;
   text-decoration: none;
 }
 
@@ -159,7 +159,7 @@
   align-items: center;
   gap: 8px;
   color: var(--mauve);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -202,9 +202,10 @@
 }
 
 .form-message-error {
-  border-color: #c98b8b;
-  background: #fdf1f1;
-  color: #7a2e2e;
+  border-color: var(--error-borde);
+  background: var(--error-bg);
+  color: var(--error);
+  font-weight: 500;
 }
 
 .form-message-info {
@@ -215,7 +216,7 @@
 
 .form-hint {
   color: var(--mauve);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 

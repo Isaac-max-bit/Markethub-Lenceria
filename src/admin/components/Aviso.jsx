@@ -16,17 +16,17 @@ export default function Aviso({ aviso, onCerrar }) {
 
   return (
     <div
-      role="status"
+      role={esError ? "alert" : "status"}
       className={`fixed bottom-6 right-6 z-[60] flex max-w-sm items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg ${
         esError
-          ? "border-dusty-rose/50 bg-card text-accent"
+          ? "border-error-borde bg-error-bg font-medium text-error"
           : "border-border bg-card text-ink"
       }`}
     >
       <Icono
         size={18}
         strokeWidth={1.8}
-        className={esError ? "mt-0.5 text-accent" : "mt-0.5 text-dusty-rose"}
+        className={esError ? "mt-0.5 text-error" : "mt-0.5 text-dusty-rose"}
         aria-hidden="true"
       />
       <span className="flex-1">{aviso.texto}</span>

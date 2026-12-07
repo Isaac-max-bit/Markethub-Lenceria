@@ -12,6 +12,7 @@ import {
 import { mainLinks, moreLinks } from "../data/navData";
 import { cerrarSesion } from "../api/sesion";
 import { useCarrito } from "../context/CarritoContext";
+import { useAtrapaFoco } from "../hooks/useAtrapaFoco";
 import { useSesion } from "../hooks/useSesion";
 import BrandLogo from "./BrandLogo";
 
@@ -22,14 +23,14 @@ const iconButton =
 
 const desktopLinkClass = (isActive, highlight) =>
   [
-    "relative text-[11px] uppercase leading-none tracking-[0.16em] transition-colors after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-center after:bg-champagne after:transition-transform after:duration-300 hover:after:scale-x-100",
+    "relative text-[12px] uppercase leading-none tracking-[0.16em] transition-colors after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-center after:bg-champagne after:transition-transform after:duration-300 hover:after:scale-x-100",
     highlight ? "text-dusty-rose" : "text-plum/85 hover:text-wine",
     isActive ? "after:scale-x-100" : "after:scale-x-0",
   ].join(" ");
 
 const mobileLinkClass = (isActive, highlight) =>
   [
-    "flex items-center border-b border-border/60 py-4 text-[11px] uppercase tracking-[0.18em] transition-colors",
+    "flex items-center border-b border-border/60 py-4 text-[12px] uppercase tracking-[0.18em] transition-colors",
     highlight ? "text-dusty-rose" : "text-plum/85",
     isActive ? "text-wine" : "",
   ].join(" ");
@@ -54,6 +55,9 @@ export default function Navbar() {
 
   const searchInputRef = useRef(null);
   const moreRef = useRef(null);
+  const menuRef = useRef(null);
+
+  useAtrapaFoco(menuOpen, menuRef);
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const usuario = useSesion();
@@ -197,7 +201,7 @@ export default function Navbar() {
                             <Link
                               to={link.to}
                               aria-current={active ? "page" : undefined}
-                              className={`block px-5 py-2.5 text-[11px] uppercase tracking-[0.14em] text-plum/85 transition-colors hover:bg-silk/30 hover:text-wine ${
+                              className={`block px-5 py-2.5 text-[12px] uppercase tracking-[0.14em] text-plum/85 transition-colors hover:bg-silk/30 hover:text-wine ${
                                 active ? "text-wine" : ""
                               }`}
                             >
@@ -274,7 +278,7 @@ export default function Navbar() {
               <ShoppingBag size={18} strokeWidth={ICON_STROKE} />
 
               {cartCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-wine px-1 text-[9px] font-medium leading-none text-white ring-2 ring-[#FDF3F1]">
+                <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-wine px-1 text-[13px] font-medium leading-none text-white ring-2 ring-[#FDF3F1]">
                   {cartCount}
                 </span>
               )}
@@ -303,7 +307,7 @@ export default function Navbar() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Buscar productos"
                 aria-label="Buscar productos"
-                className="w-full bg-transparent text-[13px] tracking-wide text-plum outline-none placeholder:text-mauve/70"
+                className="w-full bg-transparent text-[13px] tracking-wide text-plum outline-none placeholder:text-mauve"
               />
 
               <button
@@ -327,8 +331,11 @@ export default function Navbar() {
         }`}
       />
 
-      <aside
+      <div
         id="mobile-menu"
+        ref={menuRef}
+        role="dialog"
+        aria-modal="true"
         aria-label="Menú"
         className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-border/70 bg-[#FDF3F1] shadow-[24px_0_48px_-32px_rgba(62,26,38,0.5)] transition-[transform,visibility] duration-300 xl:hidden ${
           menuOpen ? "translate-x-0" : "invisible -translate-x-full"
@@ -392,7 +399,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   to="/login"
-                  className="flex items-center border-b border-border/60 py-4 text-[11px] uppercase tracking-[0.18em] text-plum/85"
+                  className="flex items-center border-b border-border/60 py-4 text-[12px] uppercase tracking-[0.18em] text-plum/85"
                 >
                   Mi cuenta
                 </Link>
@@ -406,7 +413,7 @@ export default function Navbar() {
             Porque la lencería también es amor propio.
           </p>
         </div>
-      </aside>
+      </div>
     </>
   );
 }

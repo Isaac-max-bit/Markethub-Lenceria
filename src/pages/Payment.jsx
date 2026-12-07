@@ -1,3 +1,4 @@
+import { Children, cloneElement, isValidElement } from "react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, ArrowLeft, Lock, ShoppingBag, Truck, X } from "lucide-react";
@@ -52,9 +53,9 @@ const formInicial = (usuario) => ({
 });
 
 const claseInput = (error) =>
-  `mt-2 h-11 w-full border px-3 text-sm text-plum outline-none transition-colors placeholder:text-mauve/60 ${
+  `mt-2 h-11 w-full border px-3 text-sm text-plum outline-none transition-colors placeholder:text-mauve ${
     error
-      ? "border-red-600 bg-red-50 focus:border-red-700"
+      ? "border-error bg-error-bg focus:border-error"
       : "border-border bg-white focus:border-wine"
   }`;
 
@@ -96,23 +97,40 @@ function Campo({
       <label
         htmlFor={id}
         className={`block text-xs uppercase tracking-wide ${
-          error ? "font-semibold text-red-700" : "text-mauve"
+          error ? "font-semibold text-error" : "text-mauve"
         }`}
       >
         {label}
         {requerido && (
-          <span className="text-red-600" aria-hidden="true">
+          <span className="text-error" aria-hidden="true">
             {" "}
             *
           </span>
         )}
       </label>
-      {children}
-      {ayuda && !error && <p className="mt-1 text-[11px] text-mauve">{ayuda}</p>}
+      {Children.map(children, (hijo) =>
+        isValidElement(hijo) && hijo.props.id === id
+          ? cloneElement(hijo, {
+              "aria-invalid": error ? true : undefined,
+              "aria-required": requerido ? true : undefined,
+              "aria-describedby":
+                error
+                  ? `${id}-error`
+                  : ayuda
+                    ? `${id}-ayuda`
+                    : undefined,
+            })
+          : hijo,
+      )}
+      {ayuda && !error && (
+        <p id={`${id}-ayuda`} className="mt-1 text-[13px] text-mauve">
+          {ayuda}
+        </p>
+      )}
       {error && (
         <p
           id={`${id}-error`}
-          className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-red-700"
+          className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-error"
           role="alert"
         >
           <AlertCircle size={12} strokeWidth={2} aria-hidden="true" />
@@ -328,18 +346,18 @@ export default function Payment() {
 
   if (cargando && items.length === 0) {
     return (
-      <main className="min-h-screen bg-white font-body text-plum">
+      <div className="min-h-screen bg-white font-body text-plum">
         <Encabezado />
         <p className="px-6 py-16 text-center text-sm text-mauve" role="status">
           Cargando tu pedido…
         </p>
-      </main>
+      </div>
     );
   }
 
   if (items.length === 0) {
     return (
-      <main className="min-h-screen bg-white font-body text-plum">
+      <div className="min-h-screen bg-white font-body text-plum">
         <Encabezado />
         <section className="mx-auto max-w-md px-6 py-16 text-center">
           <span className="mx-auto flex h-16 w-16 items-center justify-center border border-border text-dusty-rose">
@@ -358,7 +376,7 @@ export default function Payment() {
             Ver productos
           </Link>
         </section>
-      </main>
+      </div>
     );
   }
 
@@ -366,7 +384,7 @@ export default function Payment() {
   const mensajeError = aviso || error?.message;
 
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
+    <div className="min-h-screen bg-white font-body text-plum">
       <Encabezado />
 
       <section className="mx-auto max-w-6xl px-6 py-10 md:py-14">
@@ -381,7 +399,7 @@ export default function Payment() {
         {mensajeError && (
           <div
             role="alert"
-            className="mb-6 flex items-start justify-between gap-4 border border-[#c98b8b] bg-[#fdf1f1] px-4 py-3 text-sm text-[#7a2e2e]"
+            className="mb-6 flex items-start justify-between gap-4 border border-error-borde bg-error-bg px-4 py-3 text-sm text-error"
           >
             <p>{mensajeError}</p>
             <button
@@ -391,7 +409,7 @@ export default function Payment() {
                 limpiarError();
               }}
               aria-label="Cerrar aviso"
-              className="shrink-0 transition-colors hover:text-wine"
+              className="shrink-0 transition-opacity hover:opacity-70"
             >
               <X size={16} strokeWidth={ICON_STROKE} />
             </button>
@@ -406,7 +424,7 @@ export default function Payment() {
           {Object.keys(errores).length > 0 && (
             <div
               role="alert"
-              className="flex items-start gap-2 border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 md:col-span-2"
+              className="flex items-start gap-2 border border-error-borde bg-error-bg px-4 py-3 text-sm font-medium text-error md:col-span-2"
             >
               <AlertCircle
                 size={16}
@@ -561,7 +579,7 @@ export default function Payment() {
                     onChange={cambiar("notas")}
                     placeholder="Ej.: entregar en la portería, llamar antes de llegar."
                     maxLength={300}
-                    className="mt-2 w-full border border-border bg-white px-3 py-2 text-sm text-plum outline-none transition-colors placeholder:text-mauve/60 focus:border-wine"
+                    className="mt-2 w-full border border-border bg-white px-3 py-2 text-sm text-plum outline-none transition-colors placeholder:text-mauve focus:border-wine"
                   />
                 </Campo>
               </div>
@@ -677,7 +695,7 @@ export default function Payment() {
               <Lock
                 size={14}
                 strokeWidth={ICON_STROKE}
-                className="mt-0.5 shrink-0 text-champagne"
+                className="mt-0.5 shrink-0 text-champagne-texto"
                 aria-hidden="true"
               />
               Tu pedido quedará registrado en tu cuenta.
@@ -687,7 +705,7 @@ export default function Payment() {
               <Truck
                 size={14}
                 strokeWidth={ICON_STROKE}
-                className="mt-0.5 shrink-0 text-champagne"
+                className="mt-0.5 shrink-0 text-champagne-texto"
                 aria-hidden="true"
               />
               Coordinamos la entrega por teléfono o correo.
@@ -695,6 +713,6 @@ export default function Payment() {
           </aside>
         </form>
       </section>
-    </main>
+    </div>
   );
 }

@@ -23,7 +23,7 @@ import { Kpi } from "../components/Tarjetas";
 import Ventana from "../components/Ventana";
 
 const campoBase =
-  "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent";
+  "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent";
 
 function FormularioCategoria({ categoria, onCerrar, onGuardado }) {
   const editando = Boolean(categoria?.id_tipo);
@@ -86,7 +86,7 @@ function FormularioCategoria({ categoria, onCerrar, onGuardado }) {
         <div className="px-6 py-5">
           <label
             htmlFor="categoria-nombre"
-            className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted"
+            className="mb-1.5 block text-[13px] font-medium uppercase tracking-[0.14em] text-muted"
           >
             Nombre
           </label>
@@ -99,14 +99,14 @@ function FormularioCategoria({ categoria, onCerrar, onGuardado }) {
             autoFocus
             className={campoBase}
           />
-          <p className="mt-1.5 text-right text-[12px] text-muted">
+          <p className="mt-1.5 text-right text-[13px] text-muted">
             {nombre.trim().length}/60
           </p>
 
           {error && (
             <p
               role="alert"
-              className="mt-3 flex items-start gap-2 border border-dusty-rose/40 bg-page px-3 py-2 text-sm text-accent"
+              className="mt-3 flex items-start gap-2 border border-error-borde bg-error-bg px-3 py-2 text-sm font-medium text-error"
             >
               <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5" />
               {error}
@@ -178,7 +178,7 @@ function ConfirmarEliminarCategoria({ categoria, onCerrar, onEliminada }) {
         {error && (
           <p
             role="alert"
-            className="mt-4 flex items-start gap-2 border border-dusty-rose/40 bg-page px-3 py-2 text-sm text-accent"
+            className="mt-4 flex items-start gap-2 border border-error-borde bg-error-bg px-3 py-2 text-sm font-medium text-error"
           >
             <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5" />
             {error}
@@ -324,7 +324,7 @@ export default function Categorias() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-dusty-rose/40 bg-card px-4 py-3 text-sm text-accent"
+          className="flex items-start gap-2 rounded-lg border border-error-borde bg-error-bg px-4 py-3 text-sm font-medium text-error"
         >
           <AlertCircle size={17} strokeWidth={1.8} className="mt-0.5" />
           {error}
@@ -376,7 +376,7 @@ export default function Categorias() {
               onChange={(evento) => setBusqueda(evento.target.value)}
               placeholder="Buscar categoría..."
               aria-label="Buscar categorías"
-              className="h-10 w-full border border-border bg-page pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent"
+              className="h-10 w-full border border-border bg-page pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
             />
           </div>
         </header>
@@ -445,7 +445,7 @@ export default function Categorias() {
                   </div>
 
                   <span
-                    className={`hidden shrink-0 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] sm:inline-flex ${
+                    className={`hidden shrink-0 px-[9px] py-1 text-[13px] uppercase tracking-[0.12em] sm:inline-flex ${
                       vacia ? "bg-champagne/35 text-ink" : "bg-act text-ink"
                     }`}
                   >

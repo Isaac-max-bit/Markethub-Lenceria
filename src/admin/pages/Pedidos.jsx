@@ -45,7 +45,7 @@ const ESTILO_ESTADO = {
 const esFinal = (estado) => estado === "ENTREGADO" || estado === "CANCELADO";
 
 const campoBase =
-  "h-10 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent";
+  "h-10 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent";
 
 function ConfirmarEstado({ pedido, estado, onCerrar, onCambiado }) {
   const [guardando, setGuardando] = useState(false);
@@ -93,7 +93,7 @@ function ConfirmarEstado({ pedido, estado, onCerrar, onCambiado }) {
         {error && (
           <p
             role="alert"
-            className="mt-4 flex items-start gap-2 border border-dusty-rose/40 bg-page px-3 py-2 text-sm text-accent"
+            className="mt-4 flex items-start gap-2 border border-error-borde bg-error-bg px-3 py-2 text-sm font-medium text-error"
           >
             <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5" />
             {error}
@@ -153,7 +153,7 @@ function FilaPedido({ pedido, abierto, onAlternar, onCambiar }) {
         </span>
 
         <span
-          className={`hidden shrink-0 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] sm:inline-flex ${
+          className={`hidden shrink-0 px-[9px] py-1 text-[13px] uppercase tracking-[0.12em] sm:inline-flex ${
             ESTILO_ESTADO[pedido.estado] ?? "bg-border text-muted"
           }`}
         >
@@ -177,7 +177,7 @@ function FilaPedido({ pedido, abierto, onAlternar, onCambiar }) {
       {abierto && (
         <div className="grid gap-5 border-t border-border bg-page/40 px-5 py-5 md:grid-cols-2">
           <div>
-            <h4 className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+            <h4 className="text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
               Cliente
             </h4>
             <dl className="mt-2 space-y-1 text-sm text-ink">
@@ -191,7 +191,7 @@ function FilaPedido({ pedido, abierto, onAlternar, onCambiar }) {
               </div>
             </dl>
 
-            <h4 className="mt-5 text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+            <h4 className="mt-5 text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
               Cambiar estado
             </h4>
             {bloqueado ? (
@@ -216,7 +216,7 @@ function FilaPedido({ pedido, abierto, onAlternar, onCambiar }) {
           </div>
 
           <div>
-            <h4 className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+            <h4 className="text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
               Productos
             </h4>
             <ul className="mt-2 divide-y divide-border border border-border bg-card">
@@ -369,7 +369,7 @@ export default function Pedidos() {
             Pedidos
           </h1>
           {hayActivos && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-emerald-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-medium uppercase tracking-wide text-emerald-800">
               <span className="relative flex h-2 w-2" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -386,7 +386,7 @@ export default function Pedidos() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-dusty-rose/40 bg-card px-4 py-3 text-sm text-accent"
+          className="flex items-start gap-2 rounded-lg border border-error-borde bg-error-bg px-4 py-3 text-sm font-medium text-error"
         >
           <AlertCircle size={17} strokeWidth={1.8} className="mt-0.5" />
           {error}

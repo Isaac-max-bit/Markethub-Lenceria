@@ -36,11 +36,11 @@ export function Panel({ titulo, detalle, children }) {
   return (
     <article className="min-w-0 rounded-lg border border-border bg-card p-6">
       <header className="flex flex-wrap items-baseline gap-3">
-        <h3 className="font-display text-lg font-semibold text-ink">
+        <h2 className="font-display text-lg font-semibold text-ink">
           {titulo}
-        </h3>
+        </h2>
         {detalle && (
-          <span className="text-[12px] uppercase tracking-[0.16em] text-muted">
+          <span className="text-[13px] uppercase tracking-[0.16em] text-muted">
             {detalle}
           </span>
         )}

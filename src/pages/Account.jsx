@@ -5,6 +5,7 @@ import { obtenerPedidos } from "../api/carrito";
 import { aTarjeta, formatoPrecio } from "../api/catalogo";
 import { actualizarUsuarioSesion, cerrarSesion, obtenerToken } from "../api/sesion";
 import { actualizarPerfil } from "../api/usuarios";
+import MensajeError from "../components/MensajeError";
 import OrderTracking from "../components/OrderTracking";
 import ProductCarousel from "../components/ProductCarousel";
 import { useProductos } from "../hooks/useProductos";
@@ -16,11 +17,11 @@ const dinero = (v) => formatoPrecio.format(Number(v) || 0);
 const fechaLarga = new Intl.DateTimeFormat("es-CO", { dateStyle: "long" });
 const fechaCorta = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", year: "numeric" });
 
-const etiqueta = "text-[10px] uppercase tracking-[0.22em] text-mauve";
+const etiqueta = "text-[12px] uppercase tracking-[0.22em] text-mauve";
 const campoClase =
   "mt-1.5 w-full border border-border bg-white px-3 py-2.5 text-sm text-plum outline-none focus:border-wine";
 const botonClase =
-  "bg-wine px-6 py-2.5 text-[11px] uppercase tracking-[0.2em] text-white transition-colors hover:bg-plum disabled:opacity-50";
+  "bg-wine px-6 py-2.5 text-[12px] uppercase tracking-[0.2em] text-white transition-colors hover:bg-plum disabled:opacity-50";
 
 const tono = (estado) => {
   const n = String(estado || "").toLowerCase();
@@ -86,7 +87,7 @@ function DetallePedido({ pedido }) {
   return (
     <div className="mt-5 border border-border bg-white px-5 py-2">
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
-        <p className="text-[10px] uppercase tracking-[0.26em] text-champagne">
+        <p className="text-[12px] uppercase tracking-[0.26em] text-champagne-texto">
           Pedido #{pedido.id_pedido} · {fechaLarga.format(new Date(pedido.fecha))}
         </p>
         <span className={`text-xs font-semibold capitalize ${tono(pedido.estado)}`}>
@@ -125,7 +126,7 @@ function DetallePedido({ pedido }) {
 
 // Estado de carga de los pedidos (se comparte entre el inicio y /pedidos).
 function EstadoPedidos({ pedidos, error }) {
-  if (error) return <p className="text-sm text-wine" role="alert">{error.message}</p>;
+  if (error) return <MensajeError>{error.message}</MensajeError>;
   if (!pedidos) return <p className="text-sm text-mauve">Cargando tus pedidos…</p>;
   if (pedidos.length === 0) {
     return (
@@ -190,8 +191,11 @@ function Editor({ usuario, lectura, campos, validar, armar, textoOk, textoEditar
 
   return (
     <div className="border border-border p-6">
-      {aviso && (
-        <p role={aviso.ok ? "status" : "alert"} className={`mb-4 text-sm ${aviso.ok ? "text-dusty-rose" : "text-wine"}`}>
+      {aviso && !aviso.ok && (
+        <MensajeError className="mb-4">{aviso.texto}</MensajeError>
+      )}
+      {aviso?.ok && (
+        <p role="status" className="mb-4 text-sm text-dusty-rose">
           {aviso.texto}
         </p>
       )}
@@ -330,7 +334,7 @@ function Pedidos({ pedidos, error }) {
                   type="button"
                   aria-pressed={filtro === e}
                   onClick={() => setFiltro(e)}
-                  className={`border px-4 py-1.5 text-[10px] uppercase tracking-[0.18em] transition-colors ${
+                  className={`border px-4 py-1.5 text-[12px] uppercase tracking-[0.18em] transition-colors ${
                     filtro === e ? "border-wine bg-wine text-white" : "border-border text-mauve hover:border-wine hover:text-wine"
                   }`}
                 >
@@ -509,7 +513,7 @@ export default function Account() {
         )}
 
         <nav aria-label="Tu cuenta" className="mt-8 hidden border-t border-border pt-4 lg:block">
-          <p className="pb-2 text-[11px] uppercase tracking-[0.2em] text-plum">Enlaces directos</p>
+          <p className="pb-2 text-[12px] uppercase tracking-[0.2em] text-plum">Enlaces directos</p>
           <NavLink to="/cuenta" end className={enlaceLateral}>Resumen</NavLink>
           <NavLink to="/cuenta/pedidos" className={enlaceLateral}>Tus pedidos</NavLink>
           <NavLink to="/cuenta/datos" className={enlaceLateral}>Tus datos</NavLink>

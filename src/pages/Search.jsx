@@ -29,7 +29,7 @@ export default function Search() {
     : [];
 
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
+    <div className="min-h-screen bg-white font-body text-plum">
       <section className="bg-silk px-6 py-14 text-center">
         <nav
           aria-label="Ruta de navegación"
@@ -69,13 +69,17 @@ export default function Search() {
         ) : resultados.length > 0 ? (
           <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
             {resultados.map((producto) => (
-              <ProductCard key={producto.id} product={aTarjeta(producto)} />
+              <ProductCard
+                key={producto.id}
+                product={aTarjeta(producto)}
+                encabezado="h2"
+              />
             ))}
           </ul>
         ) : (
           <div className="mx-auto max-w-md py-10 text-center">
             <i
-              className="fa-solid fa-magnifying-glass text-xl text-champagne"
+              className="fa-solid fa-magnifying-glass text-xl text-champagne-texto"
               aria-hidden="true"
             />
             <h2 className="mt-4 font-heading text-2xl text-wine">
@@ -95,6 +99,6 @@ export default function Search() {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

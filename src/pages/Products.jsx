@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
-import { Check, X } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Check, ChevronDown, X } from "lucide-react";
 import { categorias, aTarjeta, formatoPrecio, COLOR_HEX } from "../api/catalogo";
 import { useProductos } from "../hooks/useProductos";
-import ProductCard from "../components/ProductCard";
+import CatalogoCard from "../components/CatalogoCard";
 import EstadoCatalogo from "../components/EstadoCatalogo";
 
 const ICON_STROKE = 1.4;
@@ -131,10 +131,10 @@ function Grupo({ titulo, children, abiertoInicial = false }) {
         type="button"
         onClick={() => setAbierto((valor) => !valor)}
         aria-expanded={abierto}
-        className="flex w-full items-center justify-between py-4 text-[11px] uppercase tracking-[0.18em] text-plum transition-colors hover:text-wine"
+        className="flex w-full items-center justify-between py-4 text-[12px] uppercase tracking-[0.18em] text-plum transition-colors hover:text-wine"
       >
         {titulo}
-        <span aria-hidden="true" className="text-base leading-none text-plum/60">
+        <span aria-hidden="true" className="text-base leading-none text-plum/75">
           {abierto ? "−" : "+"}
         </span>
       </button>
@@ -193,11 +193,7 @@ export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { productos, cargando, error, recargar } = useProductos();
 
-  const [panelAbierto, setPanelAbierto] = useState(() =>
-    typeof window === "undefined"
-      ? true
-      : window.matchMedia("(min-width: 1024px)").matches,
-  );
+  const [panelAbierto, setPanelAbierto] = useState(false);
 
   const enOfertas = pathname === "/ofertas";
 
@@ -225,53 +221,6 @@ export default function Products() {
       } else if (valor) {
         siguientes.set(clave, valor);
       }
-    }
-
-    setSearchParams(siguientes, { replace: true });
-  };
-
-  const seleccionarCategoria = (id) => {
-    const siguientes = new URLSearchParams(searchParams);
-
-    if (id === "todos") {
-      siguientes.delete("categoria");
-    } else {
-      siguientes.set("categoria", id);
-    }
-
-    // Al cambiar de categoría se descartan los filtros que ya no
-    // existen en ella (evita resultados vacíos por tallas/colores
-    // de otra categoría).
-    const enCategoria = (
-      id === "todos"
-        ? productos
-        : productos.filter((producto) => producto.categoriaId === id)
-    ).filter(tieneStock);
-
-    const tallasValidas = new Set(enCategoria.flatMap(tallasDe));
-    const coloresValidos = new Set(enCategoria.flatMap(coloresDe));
-
-    const tallasActuales = siguientes
-      .getAll("talla")
-      .filter((talla) => tallasValidas.has(talla));
-    const coloresActuales = siguientes
-      .getAll("color")
-      .filter((color) => coloresValidos.has(color));
-
-    siguientes.delete("talla");
-    siguientes.delete("color");
-    tallasActuales.forEach((talla) => siguientes.append("talla", talla));
-    coloresActuales.forEach((color) => siguientes.append("color", color));
-
-    // El rango de precio también depende de los precios de la categoría.
-    // Si el rango elegido ya no existe, se descarta.
-    const rangosPrecioCategoria = construirRangosPrecio(enCategoria);
-    const precioActual = siguientes.get("precio");
-    if (
-      precioActual &&
-      !rangosPrecioCategoria.some((rango) => rango.id === precioActual)
-    ) {
-      siguientes.delete("precio");
     }
 
     setSearchParams(siguientes, { replace: true });
@@ -379,17 +328,12 @@ export default function Products() {
   }, [base, tallas, colores, rangoPrecioActivo, orden]);
 
   let titulo = "Nuestra colección";
-  let subtitulo = "Encuentra tu estilo, celebra tu esencia.";
 
   if (enOfertas) {
     titulo = "Ofertas";
-    subtitulo =
-      "Tus prendas favoritas con precios especiales, por tiempo limitado.";
   } else if (categoriaActiva !== "todos") {
     titulo = categorias.find((c) => c.id === categoriaActiva).nombre;
   }
-
-  const opciones = [{ id: "todos", nombre: "Todos" }, ...categorias];
 
   const mensajeVacio =
     filtrosActivos > 0
@@ -399,75 +343,87 @@ export default function Products() {
         : "No hay productos en esta categoría.";
 
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
-      <section className="border-b border-border/50 bg-[#FDF3F1]/45">
-        <div className="mx-auto max-w-[1440px] px-4 py-12 text-center md:px-8 md:py-14">
-          <h1 className="font-heading text-4xl leading-tight text-wine md:text-5xl">
-            {titulo}
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-[13px] leading-relaxed text-mauve">
-            {subtitulo}
-          </p>
+    <div className="min-h-screen bg-white font-body text-plum">
+      <section className="mx-auto max-w-[1440px] px-4 pb-20 pt-6 md:px-8">
+        <h1 className="sr-only">{titulo}</h1>
 
-          {!enOfertas && (
-            <div
-              role="group"
-              aria-label="Filtrar por categoría"
-              className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
-            >
-              {opciones.map((opcion) => {
-                const activa = categoriaActiva === opcion.id;
-                return (
-                  <button
-                    key={opcion.id}
-                    type="button"
-                    aria-pressed={activa}
-                    onClick={() => seleccionarCategoria(opcion.id)}
-                    className={`text-[10px] uppercase tracking-[0.18em] transition-colors ${
-                      activa
-                        ? "text-wine underline decoration-champagne decoration-1 underline-offset-[10px]"
-                        : "text-mauve hover:text-wine"
-                    }`}
-                  >
-                    {opcion.nombre}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+        {/* Migas de pan + orden + filtros */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <nav aria-label="Ruta de navegación">
+              <ol className="flex flex-wrap items-center gap-2 text-sm text-plum">
+                <li>
+                  <Link to="/home" className="hover:text-wine hover:underline">
+                    Inicio
+                  </Link>
+                </li>
+                {enOfertas ? (
+                  <li className="flex items-center gap-2">
+                    <span aria-hidden="true">/</span>
+                    <span aria-current="page" className="uppercase">
+                      Ofertas
+                    </span>
+                  </li>
+                ) : (
+                  <>
+                    <li className="flex items-center gap-2">
+                      <span aria-hidden="true">/</span>
+                      {categoriaActiva === "todos" ? (
+                        <span aria-current="page">Colecciones</span>
+                      ) : (
+                        <Link
+                          to="/productos"
+                          className="hover:text-wine hover:underline"
+                        >
+                          Colecciones
+                        </Link>
+                      )}
+                    </li>
+                    {categoriaActiva !== "todos" && (
+                      <li className="flex items-center gap-2">
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page" className="uppercase">
+                          {titulo}
+                        </span>
+                      </li>
+                    )}
+                  </>
+                )}
+              </ol>
+            </nav>
 
-      <section className="mx-auto max-w-[1440px] px-4 pb-20 md:px-8">
-        {/* Barra de orden y filtros */}
-        <div className="mt-6 flex items-center justify-between gap-4">
-          <label className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-plum">
-            Ordenar por
-            <select
-              value={orden}
-              onChange={(event) =>
-                actualizarParametros({
-                  orden:
-                    event.target.value === "destacados"
-                      ? null
-                      : event.target.value,
-                })
-              }
-              aria-label="Ordenar productos"
-              className="cursor-pointer border-0 bg-transparent py-1 pr-1 text-[10px] uppercase tracking-[0.16em] text-plum outline-none"
-            >
-              <option value="destacados">Destacados</option>
-              <option value="precio-asc">Precio: menor a mayor</option>
-              <option value="precio-desc">Precio: mayor a menor</option>
-            </select>
-          </label>
+            <label className="relative flex items-center gap-1 text-sm text-plum">
+              Ordenar por
+              <select
+                value={orden}
+                onChange={(event) =>
+                  actualizarParametros({
+                    orden:
+                      event.target.value === "destacados"
+                        ? null
+                        : event.target.value,
+                  })
+                }
+                className="cursor-pointer appearance-none border-0 bg-transparent py-1 pl-1 pr-6 text-sm text-plum outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-wine"
+              >
+                <option value="destacados">Destacados</option>
+                <option value="precio-asc">Precio: menor a mayor</option>
+                <option value="precio-desc">Precio: mayor a menor</option>
+              </select>
+              <ChevronDown
+                size={14}
+                aria-hidden="true"
+                className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2"
+              />
+            </label>
+          </div>
 
           <button
             type="button"
             onClick={() => setPanelAbierto((abierto) => !abierto)}
             aria-expanded={panelAbierto}
             aria-controls="panel-filtros"
-            className="bg-plum px-8 py-3 text-[10px] uppercase tracking-[0.22em] text-white transition-colors hover:bg-wine md:px-10"
+            className="bg-plum px-10 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-wine focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine"
           >
             Filtros{filtrosActivos > 0 ? ` (${filtrosActivos})` : ""}
           </button>
@@ -482,7 +438,7 @@ export default function Products() {
             <aside
               id="panel-filtros"
               aria-label="Filtros"
-              className="mb-8 lg:order-2 lg:mb-0"
+              className="pagina-entrar mb-8 lg:order-2 lg:mb-0"
             >
               <div className="lg:sticky lg:top-28">
                 {tallasDisponibles.length > 0 && (
@@ -541,7 +497,7 @@ export default function Products() {
                   <button
                     type="button"
                     onClick={limpiarFiltros}
-                    className="mt-5 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-dusty-rose transition-colors hover:text-wine"
+                    className="mt-5 inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.16em] text-dusty-rose transition-colors hover:text-wine"
                   >
                     <X size={12} strokeWidth={ICON_STROKE} />
                     Limpiar filtros
@@ -553,7 +509,7 @@ export default function Products() {
 
           <div className="lg:order-1">
             {!cargando && !error && (
-              <p className="mb-4 text-[10px] uppercase tracking-[0.16em] text-mauve">
+              <p className="mb-4 text-xs text-mauve" role="status">
                 {productosVisibles.length}{" "}
                 {productosVisibles.length === 1 ? "producto" : "productos"}
               </p>
@@ -566,15 +522,19 @@ export default function Products() {
               mensajeVacio={mensajeVacio}
               onReintentar={recargar}
             >
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 xl:grid-cols-4">
-                {productosVisibles.map((producto) => (
-                  <ProductCard key={producto.id} product={aTarjeta(producto)} />
+              <ul className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+                {productosVisibles.map((producto, posicion) => (
+                  <CatalogoCard
+                    key={producto.id}
+                    product={aTarjeta(producto)}
+                    indice={posicion}
+                  />
                 ))}
               </ul>
             </EstadoCatalogo>
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAtrapaFoco } from "../hooks/useAtrapaFoco";
 import { Link } from "react-router-dom";
 import { Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { formatoPrecio } from "../api/catalogo";
@@ -129,6 +130,9 @@ export default function CartDrawer() {
 
   const [idEnProceso, setIdEnProceso] = useState(null);
   const cerrarRef = useRef(null);
+  const panelRef = useRef(null);
+
+  useAtrapaFoco(carritoAbierto, panelRef, cerrarRef);
 
   useEffect(() => {
     if (!carritoAbierto) return undefined;
@@ -139,7 +143,6 @@ export default function CartDrawer() {
 
     document.addEventListener("keydown", onKeyDown);
     document.body.style.overflow = "hidden";
-    cerrarRef.current?.focus();
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
@@ -188,7 +191,8 @@ export default function CartDrawer() {
         }`}
       />
 
-      <aside
+      <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Carrito de compras"
@@ -216,14 +220,14 @@ export default function CartDrawer() {
           {error && (
             <div
               role="alert"
-              className="mt-4 flex items-start justify-between gap-3 border border-[#c98b8b] bg-[#fdf1f1] px-3 py-2 text-xs text-[#7a2e2e]"
+              className="mt-4 flex items-start justify-between gap-3 border border-error-borde bg-error-bg px-3 py-2 text-xs text-error"
             >
               <p>{error.message}</p>
               <button
                 type="button"
                 onClick={limpiarError}
                 aria-label="Cerrar aviso"
-                className="shrink-0 transition-colors hover:text-wine"
+                className="shrink-0 transition-opacity hover:opacity-70"
               >
                 <X size={14} strokeWidth={ICON_STROKE} />
               </button>
@@ -278,7 +282,7 @@ export default function CartDrawer() {
               </span>
             </div>
 
-            <p className="mt-1 text-[11px] leading-relaxed text-mauve">
+            <p className="mt-1 text-[13px] leading-relaxed text-mauve">
               El envío se coordina al confirmar el pedido.
             </p>
 
@@ -304,7 +308,7 @@ export default function CartDrawer() {
             </Link>
           </div>
         )}
-      </aside>
+      </div>
     </>
   );
 }

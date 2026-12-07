@@ -28,7 +28,7 @@ const pasos = [
 
 export default function SizeGuide() {
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
+    <div className="min-h-screen bg-white font-body text-plum">
       <section className="bg-silk px-6 py-14 text-center">
         <nav
           aria-label="Ruta de navegación"
@@ -120,7 +120,7 @@ export default function SizeGuide() {
                 key={paso.titulo}
                 className="border border-border bg-white p-8 text-center"
               >
-                <span className="font-heading text-4xl text-champagne">
+                <span className="font-heading text-4xl text-champagne-texto">
                   {indice + 1}
                 </span>
                 <h3 className="mt-3 text-sm font-medium uppercase tracking-widest text-wine">
@@ -137,7 +137,7 @@ export default function SizeGuide() {
 
       <section className="mx-auto max-w-3xl px-6 py-14 text-center">
         <i
-          className="fa-solid fa-heart text-xl text-champagne"
+          className="fa-solid fa-heart text-xl text-champagne-texto"
           aria-hidden="true"
         />
         <h2 className="mt-4 font-heading text-2xl text-wine">
@@ -156,6 +156,6 @@ export default function SizeGuide() {
           Ver productos
         </Link>
       </section>
-    </main>
+    </div>
   );
 }

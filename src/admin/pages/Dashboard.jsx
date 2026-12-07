@@ -121,7 +121,7 @@ const ESTILO_TOOLTIP = {
   borderRadius: 0,
   backgroundColor: "var(--card)",
   color: "var(--ink)",
-  fontSize: 12,
+  fontSize: 13,
 };
 
 export default function Dashboard() {
@@ -406,7 +406,7 @@ export default function Dashboard() {
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-dusty-rose/40 bg-card px-4 py-3 text-sm text-accent"
+          className="rounded-lg border border-error-borde bg-error-bg px-4 py-3 text-sm font-medium text-error"
         >
           {error}
         </div>
@@ -458,7 +458,7 @@ export default function Dashboard() {
                 <CartesianGrid stroke="var(--border)" vertical={false} />
                 <XAxis
                   dataKey="dia"
-                  tick={{ fill: "var(--muted)", fontSize: 11 }}
+                  tick={{ fill: "var(--muted)", fontSize: 12 }}
                   tickLine={false}
                   axisLine={false}
                 />
@@ -466,7 +466,7 @@ export default function Dashboard() {
                   ticks={ticks}
                   domain={[0, ticks[ticks.length - 1]]}
                   tickFormatter={serie.eje}
-                  tick={{ fill: "var(--muted)", fontSize: 11 }}
+                  tick={{ fill: "var(--muted)", fontSize: 12 }}
                   tickLine={false}
                   axisLine={false}
                 />
@@ -544,7 +544,7 @@ export default function Dashboard() {
             ) : (
               <table className="mt-3.5 w-full border-collapse text-[15px]">
                 <thead>
-                  <tr className="border-b border-border text-left text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+                  <tr className="border-b border-border text-left text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
                     <th className="pb-2.5 font-medium">Pedido</th>
                     <th className="pb-2.5 font-medium">Cliente</th>
                     <th className="pb-2.5 font-medium">Estado</th>
@@ -568,7 +568,7 @@ export default function Dashboard() {
                       </td>
                       <td className="py-[13px] pr-2">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] ${
+                          className={`inline-flex items-center gap-1.5 px-[9px] py-1 text-[13px] uppercase tracking-[0.12em] ${
                             BADGES[pedido.estado] ?? "bg-act text-ink"
                           }`}
                         >
@@ -602,7 +602,7 @@ export default function Dashboard() {
                   >
                     <span className="text-ink">
                       {fila.producto}
-                      <small className="block text-[12px] uppercase tracking-[0.1em] text-muted">
+                      <small className="block text-[13px] uppercase tracking-[0.1em] text-muted">
                         {fila.variante}
                       </small>
                     </span>
@@ -624,7 +624,7 @@ export default function Dashboard() {
               key={fila.estado}
               className="rounded-lg border border-border bg-page p-4"
             >
-              <header className="flex justify-between text-[12px] uppercase tracking-[0.14em] text-muted">
+              <header className="flex justify-between text-[13px] uppercase tracking-[0.14em] text-muted">
                 <span>{fila.estado}</span>
                 <span>{fila.porcentaje}%</span>
               </header>

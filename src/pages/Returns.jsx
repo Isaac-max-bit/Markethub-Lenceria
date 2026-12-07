@@ -57,7 +57,7 @@ const pasos = [
 
 export default function Returns() {
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
+    <div className="min-h-screen bg-white font-body text-plum">
       <section className="bg-silk px-6 py-14 text-center">
         <nav
           aria-label="Ruta de navegación"
@@ -82,7 +82,7 @@ export default function Returns() {
           {beneficios.map((beneficio) => (
             <li key={beneficio.titulo} className="text-center">
               <i
-                className={`fa-solid ${beneficio.icono} text-xl text-champagne`}
+                className={`fa-solid ${beneficio.icono} text-xl text-champagne-texto`}
                 aria-hidden="true"
               />
               <h2 className="mt-4 text-sm font-medium uppercase tracking-widest">
@@ -109,7 +109,7 @@ export default function Returns() {
                   className="flex items-start gap-3 text-sm text-mauve"
                 >
                   <i
-                    className="fa-solid fa-check mt-1 text-champagne"
+                    className="fa-solid fa-check mt-1 text-champagne-texto"
                     aria-hidden="true"
                   />
                   {item}
@@ -150,7 +150,7 @@ export default function Returns() {
                 key={paso.titulo}
                 className="border border-border bg-white p-8 text-center"
               >
-                <span className="font-heading text-4xl text-champagne">
+                <span className="font-heading text-4xl text-champagne-texto">
                   {indice + 1}
                 </span>
                 <h3 className="mt-3 text-sm font-medium uppercase tracking-widest text-wine">
@@ -180,6 +180,6 @@ export default function Returns() {
           Ver preguntas frecuentes
         </Link>
       </section>
-    </main>
+    </div>
   );
 }

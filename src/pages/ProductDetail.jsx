@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Check, Minus, Plus } from "lucide-react";
 import { COLOR_HEX, formatoPrecio } from "../api/catalogo";
+import MensajeError from "../components/MensajeError";
 import { useCarrito } from "../context/CarritoContext";
 import { useProductos } from "../hooks/useProductos";
 
@@ -86,16 +87,16 @@ export default function ProductDetail() {
 
   if (cargando && productos.length === 0) {
     return (
-      <main className="mx-auto max-w-6xl px-6 py-20 text-center text-sm text-mauve">
+      <div className="mx-auto max-w-6xl px-6 py-20 text-center text-sm text-mauve">
         Cargando producto…
-      </main>
+      </div>
     );
   }
 
   if (error && productos.length === 0) {
     return (
-      <main className="mx-auto max-w-md px-6 py-20 text-center" role="alert">
-        <p className="text-sm text-wine">{error.message}</p>
+      <div className="mx-auto max-w-md px-6 py-20 text-center">
+        <MensajeError centrado>{error.message}</MensajeError>
         <button
           type="button"
           onClick={recargar}
@@ -103,7 +104,7 @@ export default function ProductDetail() {
         >
           Reintentar
         </button>
-      </main>
+      </div>
     );
   }
 
@@ -207,7 +208,7 @@ export default function ProductDetail() {
     .slice(0, 3);
 
   return (
-    <main className="bg-white font-body text-plum">
+    <div className="bg-white font-body text-plum">
       <div className="mx-auto max-w-6xl px-4 pt-6">
         <nav aria-label="Ruta de navegación" className="text-xs text-mauve">
           <Link to="/productos" className="hover:text-wine">
@@ -473,13 +474,12 @@ export default function ProductDetail() {
               </button>
             </div>
 
-            {aviso && (
-              <p
-                role={aviso.tipo === "error" ? "alert" : "status"}
-                className={`mt-3 text-xs ${
-                  aviso.tipo === "error" ? "text-wine" : "text-mauve"
-                }`}
-              >
+            {aviso?.tipo === "error" && (
+              <MensajeError className="mt-3">{aviso.texto}</MensajeError>
+            )}
+
+            {aviso && aviso.tipo !== "error" && (
+              <p role="status" className="mt-3 text-xs text-mauve">
                 {aviso.texto}
                 {aviso.tipo === "ok" && (
                   <>
@@ -501,13 +501,13 @@ export default function ProductDetail() {
             {beneficios.map((beneficio) => (
               <li key={beneficio.titulo} className="flex items-start gap-4">
                 <i
-                  className={`fa-solid ${beneficio.icono} mt-0.5 w-6 text-center text-lg text-champagne`}
+                  className={`fa-solid ${beneficio.icono} mt-0.5 w-6 text-center text-lg text-champagne-texto`}
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="text-xs font-medium uppercase tracking-wide text-wine">
+                  <h2 className="text-xs font-medium uppercase tracking-wide text-wine">
                     {beneficio.titulo}
-                  </h3>
+                  </h2>
                   <p className="mt-1 text-xs text-mauve">{beneficio.texto}</p>
                 </div>
               </li>
@@ -567,6 +567,6 @@ export default function ProductDetail() {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }

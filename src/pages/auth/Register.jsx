@@ -49,7 +49,7 @@ export default function Register() {
     <div className="enter-right">
       <form className="card" onSubmit={handleSubmit}>
         <div className="card-header">
-          <h2 className="card-title">Crear cuenta</h2>
+          <h1 className="card-title">Crear cuenta</h1>
           <p className="card-description">
             Crea tu cuenta y descubre nuestra colección.
           </p>

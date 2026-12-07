@@ -8,7 +8,11 @@ const formatPrice = (value) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-export default function ProductCard({ product, className = "" }) {
+export default function ProductCard({
+  product,
+  className = "",
+  encabezado: Encabezado = "h3",
+}) {
   const [sinImagen, setSinImagen] = useState(false);
   const [indice, setIndice] = useState(0);
 
@@ -74,19 +78,19 @@ export default function ProductCard({ product, className = "" }) {
           )}
 
           {badge && (
-            <span className="absolute left-3 top-3 bg-white px-2.5 py-1 text-[9px] uppercase tracking-[0.14em] text-plum">
+            <span className="absolute left-3 top-3 bg-white px-2.5 py-1 text-[12px] uppercase tracking-[0.14em] text-plum">
               {badge}
             </span>
           )}
         </div>
 
-        <h3 className="mt-3 text-[11px] font-medium uppercase leading-snug tracking-[0.08em] text-plum">
+        <Encabezado className="mt-3 text-[12px] font-medium uppercase leading-snug tracking-[0.08em] text-plum">
           {product.name}
-        </h3>
+        </Encabezado>
         <p className="mt-1 text-[13px] text-plum/85">
           {formatPrice(product.price)}
           {product.oldPrice && (
-            <span className="ml-2 text-[11px] text-mauve/60 line-through">
+            <span className="ml-2 text-[13px] text-mauve line-through">
               {formatPrice(product.oldPrice)}
             </span>
           )}

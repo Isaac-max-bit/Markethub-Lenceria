@@ -131,6 +131,15 @@ const imagenPorDefecto = (nombre) =>
     nombre || "Producto",
   )}`;
 
+const DIAS_NUEVO = 30;
+
+const esReciente = (fecha) => {
+  if (!fecha) return false;
+  const tiempo = new Date(fecha).getTime();
+  if (Number.isNaN(tiempo)) return false;
+  return Date.now() - tiempo <= DIAS_NUEVO * 24 * 60 * 60 * 1000;
+};
+
 /** Convierte una fila de Supabase en el producto que usan las páginas. */
 export const aProducto = (fila) => {
   const categoria = inferirCategoria(fila);
@@ -172,6 +181,8 @@ export const aProducto = (fila) => {
     tallas,
     variantes,
     imagenes,
+    // Solo hay distintivo "Nuevo" si la base trae una fecha de creación.
+    nuevo: esReciente(fila.fecha_creacion ?? fila.created_at ?? fila.fecha),
     categoriaId: categoria?.id ?? "otros",
     categoriaNombre: categoria?.nombre ?? "Otros",
     imagen:
@@ -188,6 +199,7 @@ export const aTarjeta = (producto) => ({
   name: producto.nombre,
   price: producto.precio,
   oldPrice: producto.precioAnterior,
+  nuevo: producto.nuevo,
   image: producto.imagen,
   images: (producto.imagenes ?? []).map((imagen) => imagen.url).filter(Boolean),
 });

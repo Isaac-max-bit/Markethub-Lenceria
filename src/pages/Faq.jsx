@@ -117,7 +117,7 @@ const grupos = [
 
 export default function Faq() {
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
+    <div className="min-h-screen bg-white font-body text-plum">
       <section className="bg-silk px-6 py-14 text-center">
         <nav
           aria-label="Ruta de navegación"
@@ -171,7 +171,7 @@ export default function Faq() {
       <section className="bg-silk/30">
         <div className="mx-auto max-w-3xl px-6 py-14 text-center">
           <i
-            className="fa-solid fa-heart text-xl text-champagne"
+            className="fa-solid fa-heart text-xl text-champagne-texto"
             aria-hidden="true"
           />
           <h2 className="mt-4 font-heading text-2xl text-wine">
@@ -189,6 +189,6 @@ export default function Faq() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

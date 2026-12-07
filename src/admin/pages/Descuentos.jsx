@@ -21,10 +21,10 @@ import { Kpi } from "../components/Tarjetas";
 import Ventana from "../components/Ventana";
 
 const campoBase =
-  "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent";
+  "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent";
 
 const etiquetaCampo =
-  "mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted";
+  "mb-1.5 block text-[13px] font-medium uppercase tracking-[0.14em] text-muted";
 
 const fechaCorta = new Intl.DateTimeFormat("es-CO", {
   day: "2-digit",
@@ -280,7 +280,7 @@ function FormularioDescuento({ descuento, onCerrar, onGuardado }) {
           {error && (
             <p
               role="alert"
-              className="flex items-start gap-2 border border-dusty-rose/40 bg-page px-3 py-2 text-sm text-accent sm:col-span-2"
+              className="flex items-start gap-2 border border-error-borde bg-error-bg px-3 py-2 text-sm font-medium text-error sm:col-span-2"
             >
               <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5" />
               {error}
@@ -352,7 +352,7 @@ function ConfirmarEliminarDescuento({ descuento, onCerrar, onEliminado }) {
         {error && (
           <p
             role="alert"
-            className="mt-4 flex items-start gap-2 border border-dusty-rose/40 bg-page px-3 py-2 text-sm text-accent"
+            className="mt-4 flex items-start gap-2 border border-error-borde bg-error-bg px-3 py-2 text-sm font-medium text-error"
           >
             <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5" />
             {error}
@@ -520,7 +520,7 @@ export default function Descuentos() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-dusty-rose/40 bg-card px-4 py-3 text-sm text-accent"
+          className="flex items-start gap-2 rounded-lg border border-error-borde bg-error-bg px-4 py-3 text-sm font-medium text-error"
         >
           <AlertCircle size={17} strokeWidth={1.8} className="mt-0.5" />
           {error}
@@ -567,7 +567,7 @@ export default function Descuentos() {
               onChange={(evento) => setBusqueda(evento.target.value)}
               placeholder="Buscar código..."
               aria-label="Buscar descuentos"
-              className="h-10 w-full border border-border bg-page pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent"
+              className="h-10 w-full border border-border bg-page pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
             />
           </div>
         </header>
@@ -640,7 +640,7 @@ export default function Descuentos() {
                   </div>
 
                   <span
-                    className={`hidden shrink-0 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] sm:inline-flex ${estado.clase}`}
+                    className={`hidden shrink-0 px-[9px] py-1 text-[13px] uppercase tracking-[0.12em] sm:inline-flex ${estado.clase}`}
                   >
                     {estado.texto}
                   </span>

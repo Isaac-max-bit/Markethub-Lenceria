@@ -87,7 +87,7 @@ export default function Header({ onMenu, oscuro, onTema }) {
               <span className="block max-w-[180px] truncate text-sm font-medium text-ink">
                 {nombre}
               </span>
-              <span className="block text-[12px] uppercase tracking-[0.18em] text-muted">
+              <span className="block text-[13px] uppercase tracking-[0.18em] text-muted">
                 {rol}
               </span>
             </span>
@@ -108,7 +108,7 @@ export default function Header({ onMenu, oscuro, onTema }) {
                 <p className="truncate text-sm font-medium text-ink">
                   {nombre}
                 </p>
-                <p className="text-[12px] uppercase tracking-[0.18em] text-muted">
+                <p className="text-[13px] uppercase tracking-[0.18em] text-muted">
                   {rol}
                 </p>
               </div>

@@ -54,7 +54,7 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
   const contacto = resultado?.contacto;
 
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
+    <div className="min-h-screen bg-white font-body text-plum">
       <section className="bg-silk px-6 py-14 text-center">
         <CheckCircle2
           size={40}
@@ -62,7 +62,7 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
           className="mx-auto text-dusty-rose"
           aria-hidden="true"
         />
-        <p className="mt-5 text-[10px] uppercase tracking-[0.42em] text-champagne">
+        <p className="mt-5 text-[12px] uppercase tracking-[0.42em] text-champagne-texto">
           {idPedido ? `Pedido #${idPedido}` : "Pedido confirmado"}
         </p>
         <h1 className="mt-3 font-heading text-4xl text-wine sm:text-5xl">
@@ -91,7 +91,7 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
 
           {items.length > 0 && (
             <>
-              <h2 className="mt-6 text-[10px] uppercase tracking-[0.26em] text-mauve">
+              <h2 className="mt-6 text-[12px] uppercase tracking-[0.26em] text-mauve">
                 Resumen de tu pedido
               </h2>
 
@@ -190,7 +190,7 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
               <Mail
                 size={14}
                 strokeWidth={ICON_STROKE}
-                className="mt-0.5 shrink-0 text-champagne"
+                className="mt-0.5 shrink-0 text-champagne-texto"
                 aria-hidden="true"
               />
               {metodoInfo.nota}
@@ -199,7 +199,7 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
               <Truck
                 size={14}
                 strokeWidth={ICON_STROKE}
-                className="mt-0.5 shrink-0 text-champagne"
+                className="mt-0.5 shrink-0 text-champagne-texto"
                 aria-hidden="true"
               />
               Coordinamos la entrega por teléfono o correo.
@@ -222,6 +222,6 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

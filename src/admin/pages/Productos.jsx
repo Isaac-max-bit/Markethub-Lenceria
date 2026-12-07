@@ -45,7 +45,7 @@ function Etiqueta({ children, htmlFor }) {
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted"
+      className="mb-1.5 block text-[13px] font-medium uppercase tracking-[0.14em] text-muted"
     >
       {children}
     </label>
@@ -53,7 +53,7 @@ function Etiqueta({ children, htmlFor }) {
 }
 
 const campoBase =
-  "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent disabled:cursor-not-allowed disabled:opacity-60";
+  "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent disabled:cursor-not-allowed disabled:opacity-60";
 
 function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
   const editando = Boolean(producto?.id_producto);
@@ -251,7 +251,7 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
               className={campoBase}
             />
             {tieneVariantes && (
-              <p className="mt-1.5 text-[12px] text-muted">
+              <p className="mt-1.5 text-[13px] text-muted">
                 Se calcula desde las {producto.variantes.length} variantes del
                 producto.
               </p>
@@ -270,13 +270,13 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
               placeholder="49900"
               className={campoBase}
             />
-            <p className="mt-1.5 text-[12px] text-muted">
+            <p className="mt-1.5 text-[13px] text-muted">
               Lo que paga la clienta.
             </p>
           </div>
 
           <div>
-            <span className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+            <span className="mb-1.5 block text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
               Descuento
             </span>
             <label className="flex h-11 cursor-pointer items-center justify-between border border-border bg-page px-3">
@@ -297,7 +297,7 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
                 <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
               </span>
             </label>
-            <p className="mt-1.5 text-[12px] text-muted">
+            <p className="mt-1.5 text-[13px] text-muted">
               Muestra el precio anterior tachado.
             </p>
           </div>
@@ -318,14 +318,14 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
                   placeholder="99900"
                   className={campoBase}
                 />
-                <p className="mt-1.5 text-[12px] text-muted">
+                <p className="mt-1.5 text-[13px] text-muted">
                   Debe ser mayor al precio de venta.
                 </p>
               </div>
 
               <div className="flex flex-col justify-end">
                 <div className="border border-border bg-act/40 px-3 py-2">
-                  <p className="text-[12px] uppercase tracking-[0.14em] text-muted">
+                  <p className="text-[13px] uppercase tracking-[0.14em] text-muted">
                     La clienta verá
                   </p>
                   {descuentoPorcentaje > 0 ? (
@@ -336,12 +336,12 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
                       <span className="text-muted line-through">
                         {formatoPrecio.format(anteriorNum)}
                       </span>
-                      <span className="bg-dusty-rose px-1.5 py-0.5 text-[12px] uppercase tracking-[0.1em] text-white">
+                      <span className="bg-dusty-rose px-1.5 py-0.5 text-[13px] uppercase tracking-[0.1em] text-white">
                         −{descuentoPorcentaje}%
                       </span>
                     </p>
                   ) : (
-                    <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                    <p className="mt-1 text-[13px] leading-relaxed text-muted">
                       Escribe un precio antes mayor al de venta para ver la
                       vista previa.
                     </p>
@@ -359,12 +359,12 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
               onChange={cambiar("descripcion")}
               rows={3}
               placeholder="Materiales, detalles y cuidados del producto."
-              className="w-full resize-y border border-border bg-page px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent"
+              className="w-full resize-y border border-border bg-page px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <span className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+            <span className="mb-1.5 block text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
               Imágenes
             </span>
 
@@ -429,7 +429,7 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
         {error && (
           <p
             role="alert"
-            className="mx-6 mb-4 flex items-start gap-2 border border-dusty-rose/40 bg-page px-3 py-2 text-sm text-accent"
+            className="mx-6 mb-4 flex items-start gap-2 border border-error-borde bg-error-bg px-3 py-2 text-sm font-medium text-error"
           >
             <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5" />
             {error}
@@ -500,7 +500,7 @@ function ConfirmarEliminar({ producto, onCerrar, onEliminado }) {
         {error && (
           <p
             role="alert"
-            className="mt-4 flex items-start gap-2 border border-dusty-rose/40 bg-page px-3 py-2 text-sm text-accent"
+            className="mt-4 flex items-start gap-2 border border-error-borde bg-error-bg px-3 py-2 text-sm font-medium text-error"
           >
             <AlertCircle size={16} strokeWidth={1.8} className="mt-0.5" />
             {error}
@@ -654,7 +654,7 @@ export default function Productos() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-dusty-rose/40 bg-card px-4 py-3 text-sm text-accent"
+          className="flex items-start gap-2 rounded-lg border border-error-borde bg-error-bg px-4 py-3 text-sm font-medium text-error"
         >
           <AlertCircle size={17} strokeWidth={1.8} className="mt-0.5" />
           {error}
@@ -707,7 +707,7 @@ export default function Productos() {
                 onChange={(evento) => setBusqueda(evento.target.value)}
                 placeholder="Buscar producto..."
                 aria-label="Buscar productos"
-                className="h-10 w-full border border-border bg-page pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent"
+                className="h-10 w-full border border-border bg-page pl-10 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent"
               />
             </div>
 
@@ -766,7 +766,7 @@ export default function Productos() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-border text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+                <tr className="border-b border-border text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
                   <th className="px-5 py-3 font-medium">Producto</th>
                   <th className="px-4 py-3 font-medium">Categoría</th>
                   <th className="px-4 py-3 font-medium">Precio</th>
@@ -811,7 +811,7 @@ export default function Productos() {
                       </td>
 
                       <td className="px-4 py-3">
-                        <span className="inline-flex bg-act px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] text-ink">
+                        <span className="inline-flex bg-act px-[9px] py-1 text-[13px] uppercase tracking-[0.12em] text-ink">
                           {producto.categoria || "Sin categoría"}
                         </span>
                       </td>

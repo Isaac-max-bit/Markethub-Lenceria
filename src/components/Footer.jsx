@@ -20,7 +20,7 @@ const helpLinks = [
 const paymentMethods = ["VISA", "MASTERCARD", "PSE", "NEQUI"];
 
 const columnTitle =
-  "mb-[18px] text-[10px] font-semibold uppercase tracking-[0.18em] text-silk sm:mb-6 sm:text-[11px]";
+  "mb-[18px] text-[12px] font-semibold uppercase tracking-[0.18em] text-silk sm:mb-6 sm:text-[12px]";
 
 const columnLink =
   "text-xs text-petal transition-colors hover:text-champagne sm:text-[13px]";
@@ -179,7 +179,7 @@ export default function Footer() {
           </ul>
 
           <div className="mt-6 sm:mt-[30px]">
-            <span className="mb-3 block text-[11px] font-semibold uppercase tracking-[0.12em] text-champagne">
+            <span className="mb-3 block text-[12px] font-semibold uppercase tracking-[0.12em] text-champagne">
               Horario de atención
             </span>
             <p className="mt-1.5 text-xs text-petal sm:text-[13px]">
@@ -193,7 +193,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-[18px] border-t border-silk/20 px-6 py-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-5 sm:px-[6%] lg:px-[6.25%]">
-        <p className="text-[11px] text-petal">
+        <p className="text-[13px] text-petal">
           © {new Date().getFullYear()} Lujo Rosado. Todos los derechos
           reservados.
         </p>
@@ -201,13 +201,13 @@ export default function Footer() {
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-6">
           <Link
             to="/terminos-y-condiciones"
-            className="text-[11px] text-petal transition-colors hover:text-champagne"
+            className="text-[13px] text-petal transition-colors hover:text-champagne"
           >
             Términos y condiciones
           </Link>
           <Link
             to="/politica-de-privacidad"
-            className="text-[11px] text-petal transition-colors hover:text-champagne"
+            className="text-[13px] text-petal transition-colors hover:text-champagne"
           >
             Política de privacidad
           </Link>
@@ -217,7 +217,7 @@ export default function Footer() {
           {paymentMethods.map((method) => (
             <span
               key={method}
-              className="border border-silk/25 px-2 py-1.5 text-[9px] font-semibold tracking-[0.04em] text-silk"
+              className="border border-silk/25 px-2 py-1.5 text-[12px] font-semibold tracking-[0.04em] text-silk"
             >
               {method}
             </span>

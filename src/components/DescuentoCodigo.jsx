@@ -1,4 +1,5 @@
 import { formatoPrecio } from "../api/catalogo";
+import MensajeError from "./MensajeError";
 
 const describirValor = (descuento) =>
   descuento.tipo === "porcentaje"
@@ -62,7 +63,7 @@ export default function DescuentoCodigo({
             placeholder="Escribe tu código"
             aria-label="Código de descuento"
             autoComplete="off"
-            className="h-10 min-w-0 flex-1 border border-border bg-white px-3 text-sm uppercase text-plum outline-none transition-colors placeholder:normal-case placeholder:text-mauve/60 focus:border-wine"
+            className="h-10 min-w-0 flex-1 border border-border bg-white px-3 text-sm uppercase text-plum outline-none transition-colors placeholder:normal-case placeholder:text-mauve focus:border-wine"
           />
           <button
             type="submit"
@@ -75,9 +76,7 @@ export default function DescuentoCodigo({
       )}
 
       {error && (
-        <p className="mt-2 text-xs text-wine" role="alert">
-          {error}
-        </p>
+        <MensajeError className="mt-2">{error}</MensajeError>
       )}
 
       {!descuento && disponibles.length > 0 && (

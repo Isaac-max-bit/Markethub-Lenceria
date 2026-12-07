@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import CartDrawer from "../components/CartDrawer";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { obtenerDescuentosPublicos } from "../api/descuentos";
 import { formatoPrecio } from "../api/catalogo";
+import { useReducirMovimiento } from "../hooks/useReducirMovimiento";
 
 const ANUNCIOS_BASE = [
   "Envío gratis en prendas sin descuento",
@@ -21,8 +22,21 @@ const mensajeDeDescuento = (descuento) => {
 };
 
 export default function MainLayout() {
+  const { pathname } = useLocation();
   const [descuentos, setDescuentos] = useState([]);
   const [indice, setIndice] = useState(0);
+  const [encima, setEncima] = useState(false);
+  const reducirMovimiento = useReducirMovimiento();
+  const mainRef = useRef(null);
+  const rutaAnterior = useRef(pathname);
+
+  // Tras navegar, el foco pasa al contenido para que lectores de pantalla y
+  // teclado sepan que la página cambió.
+  useEffect(() => {
+    if (rutaAnterior.current === pathname) return;
+    rutaAnterior.current = pathname;
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
 
   useEffect(() => {
     let vigente = true;
@@ -46,31 +60,54 @@ export default function MainLayout() {
   }, [descuentos]);
 
   useEffect(() => {
-    if (mensajes.length <= 1) return undefined;
+    // Los anuncios rotan solos: se detienen al pasar el mouse o enfocar la barra, y no rotan si se pidió reducir el movimiento.
+    if (mensajes.length <= 1 || encima || reducirMovimiento) {
+      return undefined;
+    }
 
     const intervalo = setInterval(() => {
       setIndice((actual) => (actual + 1) % mensajes.length);
     }, 5000);
 
     return () => clearInterval(intervalo);
-  }, [mensajes.length]);
+  }, [mensajes.length, encima, reducirMovimiento]);
 
   const mensaje = mensajes[indice % mensajes.length];
 
   return (
     <div className="min-h-screen bg-white font-body text-plum">
-      <div className="flex h-8 items-center justify-center overflow-hidden bg-[#d98a9b] px-4">
+      <a
+        href="#contenido"
+        className="sr-only z-[70] bg-white px-4 py-2 text-sm font-semibold text-wine focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Saltar al contenido
+      </a>
+
+      <section
+        aria-label="Anuncios de la tienda"
+        onMouseEnter={() => setEncima(true)}
+        onMouseLeave={() => setEncima(false)}
+        onFocus={() => setEncima(true)}
+        onBlur={() => setEncima(false)}
+        className="relative flex h-8 items-center justify-center overflow-hidden bg-[#d98a9b] px-4"
+      >
         <p
           key={mensaje}
-          className="anuncio-entrar font-body text-center text-[11px] font-bold uppercase leading-none tracking-[0.18em] text-plum md:text-[12px] md:tracking-[0.24em]"
+          className="anuncio-entrar font-body text-center text-[12px] font-bold uppercase leading-none tracking-[0.18em] text-plum md:text-[13px] md:tracking-[0.24em]"
         >
           {mensaje}
         </p>
-      </div>
+      </section>
 
       <Navbar />
 
-      <main>
+      <main
+        id="contenido"
+        ref={mainRef}
+        tabIndex={-1}
+        key={pathname}
+        className="pagina-entrar outline-none"
+      >
         <Outlet />
       </main>
 

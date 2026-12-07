@@ -1,3 +1,5 @@
+import MensajeError from "./MensajeError";
+
 // Estados compartidos por las páginas que cargan el catálogo desde la API.
 export default function EstadoCatalogo({
   cargando,
@@ -17,8 +19,8 @@ export default function EstadoCatalogo({
 
   if (error) {
     return (
-      <div className="mx-auto max-w-md py-12 text-center" role="alert">
-        <p className="text-sm text-wine">{error.message}</p>
+      <div className="mx-auto max-w-md py-12 text-center">
+        <MensajeError centrado>{error.message}</MensajeError>
         {onReintentar && (
           <button
             type="button"

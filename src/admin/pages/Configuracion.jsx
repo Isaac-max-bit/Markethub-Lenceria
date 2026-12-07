@@ -6,10 +6,10 @@ import { cerrarSesion } from "../../api/sesion";
 import Aviso from "../components/Aviso"; 
 
 const campoBase = 
-"h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent";
+"h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent";
 
 const etiquetaCampo = 
-"mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted";
+"mb-1.5 block text-[13px] font-medium uppercase tracking-[0.14em] text-muted";
 
 // Claves que acepta el backend (configuracion.servicio.js).
 const VACIO = {
@@ -114,7 +114,7 @@ export default function Configuracion() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-dusty-rose/40 bg-card px-4 py-3 text-sm text-accent"
+          className="flex items-start gap-2 rounded-lg border border-error-borde bg-error-bg px-4 py-3 text-sm font-medium text-error"
         >
           <AlertCircle size={17} strokeWidth={1.8} className="mt-0.5" />
           {error}

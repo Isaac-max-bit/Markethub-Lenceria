@@ -1,24 +1,30 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useReducirMovimiento } from "../hooks/useReducirMovimiento";
 
 export default function HeroCarousel({ slides, interval = 6500 }) {
   const [current, setCurrent] = useState(0);
+  const [encima, setEncima] = useState(false);
+  const reducirMovimiento = useReducirMovimiento();
+
+  // Avanza solo, salvo que la persona tenga el mouse o el foco
+  // sobre el carrusel, o haya pedido reducir el movimiento (WCAG 2.2.2).
+  const automatico =
+    slides.length > 1 && !encima && !reducirMovimiento;
 
   const goTo = (index) => {
     setCurrent((index + slides.length) % slides.length);
   };
 
-  // Avanza solo, sin pausarse al pasar el mouse. Con movimiento reducido
-  // el cambio es instantáneo (ver motion-reduce en la lista).
   useEffect(() => {
-    if (slides.length < 2) return;
+    if (!automatico) return;
 
     const timer = setTimeout(() => {
       setCurrent((i) => (i + 1) % slides.length);
     }, interval);
 
     return () => clearTimeout(timer);
-  }, [current, slides.length, interval]);
+  }, [current, slides.length, interval, automatico]);
 
   if (!slides.length) return null;
 
@@ -26,9 +32,14 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
     <section
       aria-roledescription="carrusel"
       aria-label="Colecciones destacadas"
+      onMouseEnter={() => setEncima(true)}
+      onMouseLeave={() => setEncima(false)}
+      onFocus={() => setEncima(true)}
+      onBlur={() => setEncima(false)}
       className="group relative w-full overflow-hidden bg-silk"
     >
       <ul
+        aria-live={automatico ? "off" : "polite"}
         className="flex w-full transition-transform duration-700 ease-out motion-reduce:transition-none"
         style={{ transform: `translateX(-${current * 100}%)` }}
       >
@@ -79,7 +90,7 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
             ›
           </button>
 
-          <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
+          <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1">
             {slides.map((slide, index) => (
               <button
                 key={slide.id}
@@ -87,12 +98,17 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
                 onClick={() => goTo(index)}
                 aria-label={`Ir a la imagen ${index + 1}`}
                 aria-current={index === current}
-                className={`h-[3px] w-8 transition-colors ${
-                  index === current
-                    ? "bg-white"
-                    : "bg-white/50 hover:bg-white/80"
-                }`}
-              />
+                className="group/punto flex h-6 w-10 items-center justify-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-[3px] w-8 transition-colors ${
+                    index === current
+                      ? "bg-white"
+                      : "bg-white/50 group-hover/punto:bg-white/80"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </>

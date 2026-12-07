@@ -43,7 +43,7 @@ export default function Login() {
     <div className="enter-left">
       <form className="card" onSubmit={handleSubmit}>
         <div className="card-header">
-          <h2 className="card-title">Iniciar sesión</h2>
+          <h1 className="card-title">Iniciar sesión</h1>
           <p className="card-description">Accede a tu cuenta para continuar.</p>
         </div>
 

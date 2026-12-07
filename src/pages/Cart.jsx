@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { formatoPrecio } from "../api/catalogo";
 import DescuentoCodigo from "../components/DescuentoCodigo";
+import MensajeError from "../components/MensajeError";
 import { useCarrito } from "../context/CarritoContext";
 import { useDescuento } from "../hooks/useDescuento";
 
@@ -32,7 +33,7 @@ function ImagenProducto({ item }) {
       {sinImagen ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-dusty-rose">
           <span className="text-2xl">♡</span>
-          <span className="px-1 text-center text-[10px] text-mauve">
+          <span className="px-1 text-center text-[13px] text-mauve">
             Sin foto
           </span>
         </div>
@@ -133,7 +134,7 @@ function ItemCarrito({
             </div>
 
             {enMaximo && (
-              <p className="mt-1 text-[11px] text-mauve">
+              <p className="mt-1 text-[13px] text-mauve">
                 Máximo disponible: {item.stock}
               </p>
             )}
@@ -150,7 +151,7 @@ function ItemCarrito({
 
 function CarritoVacio({ error, onReintentar }) {
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
+    <div className="min-h-screen bg-white font-body text-plum">
       <Encabezado
         titulo="Tu carrito"
         subtitulo="Las prendas que elijas te estarán esperando aquí."
@@ -159,9 +160,7 @@ function CarritoVacio({ error, onReintentar }) {
       <section className="mx-auto max-w-md px-6 py-16 text-center">
         {error ? (
           <>
-            <p className="text-sm text-wine" role="alert">
-              {error.message}
-            </p>
+            <MensajeError centrado>{error.message}</MensajeError>
             <button
               type="button"
               onClick={onReintentar}
@@ -190,7 +189,7 @@ function CarritoVacio({ error, onReintentar }) {
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }
 
@@ -269,12 +268,12 @@ export default function Cart() {
 
   if (cargando && items.length === 0) {
     return (
-      <main className="min-h-screen bg-white font-body text-plum">
+      <div className="min-h-screen bg-white font-body text-plum">
         <Encabezado titulo="Tu carrito" />
         <p className="px-6 py-16 text-center text-sm text-mauve" role="status">
           Cargando tu carrito…
         </p>
-      </main>
+      </div>
     );
   }
 
@@ -285,7 +284,7 @@ export default function Cart() {
   const bloqueado = procesando || idEnProceso !== null;
 
   return (
-    <main className="min-h-screen bg-white font-body text-plum">
+    <div className="min-h-screen bg-white font-body text-plum">
       <Encabezado
         titulo="Tu carrito"
         subtitulo="Revisa tus prendas y continúa al pago."
@@ -295,7 +294,7 @@ export default function Cart() {
         {(aviso || error) && (
           <div
             role="alert"
-            className="mb-6 flex items-start justify-between gap-4 border border-[#c98b8b] bg-[#fdf1f1] px-4 py-3 text-sm text-[#7a2e2e]"
+            className="mb-6 flex items-start justify-between gap-4 border border-error-borde bg-error-bg px-4 py-3 text-sm text-error"
           >
             <p>{aviso?.texto || error?.message}</p>
             <button
@@ -305,7 +304,7 @@ export default function Cart() {
                 limpiarError();
               }}
               aria-label="Cerrar aviso"
-              className="shrink-0 transition-colors hover:text-wine"
+              className="shrink-0 transition-opacity hover:opacity-70"
             >
               <X size={16} strokeWidth={ICON_STROKE} />
             </button>
@@ -442,6 +441,6 @@ export default function Cart() {
           </aside>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
