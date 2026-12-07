@@ -9,18 +9,6 @@ import EstadoCatalogo from "../components/EstadoCatalogo";
 const ICON_STROKE = 1.4;
 const ORDEN_TALLAS = ["XS", "S", "M", "L", "XL", "XXL", "Única"];
 
-// Rangos de precio pensados para el catálogo actual (COP).
-const RANGOS_PRECIO = [
-  { id: "bajo", etiqueta: `Menos de ${formatoPrecio.format(30000)}`, min: 0, max: 29999 },
-  {
-    id: "medio",
-    etiqueta: `${formatoPrecio.format(30000)} – ${formatoPrecio.format(59999)}`,
-    min: 30000,
-    max: 59999,
-  },
-  { id: "alto", etiqueta: `${formatoPrecio.format(60000)} o más`, min: 60000, max: Infinity },
-];
-
 const ordenarTallas = (tallas) =>
   [...tallas].sort((a, b) => {
     const ia = ORDEN_TALLAS.indexOf(a);
@@ -62,6 +50,63 @@ const coloresDe = (producto) => {
         .filter(Boolean),
     ),
   ];
+};
+
+// Genera los rangos de precio a partir de los precios reales de la lista
+// recibida. Así los filtros se adaptan al catálogo y a la categoría u
+// ofertas que se esté viendo. El id del rango se guarda en la URL.
+const construirRangosPrecio = (lista) => {
+  const precios = [
+    ...new Set(
+      lista
+        .map((producto) => Number(producto.precio))
+        .filter((precio) => Number.isFinite(precio) && precio > 0),
+    ),
+  ].sort((a, b) => a - b);
+
+  // Con un solo precio distinto no vale la pena dividir el filtro.
+  if (precios.length < 2) return [];
+
+  const cantidad = precios.length >= 9 ? 4 : 3;
+  const tamano = Math.ceil(precios.length / cantidad);
+
+  // Cada corte es el primer precio del siguiente grupo. El rango anterior
+  // llega hasta el precio inmediatamente menor.
+  const cortes = [];
+  for (let i = 1; i < cantidad; i += 1) {
+    const corte = precios[Math.min(precios.length - 1, i * tamano)];
+    if (corte > precios[0] && !cortes.includes(corte)) cortes.push(corte);
+  }
+
+  if (cortes.length === 0) return [];
+
+  const rangos = [];
+  let desde = 0;
+
+  for (const corte of cortes) {
+    const hasta = corte - 1;
+    let etiqueta;
+
+    if (desde === 0) {
+      etiqueta = `Menos de ${formatoPrecio.format(corte)}`;
+    } else if (desde === hasta) {
+      etiqueta = formatoPrecio.format(desde);
+    } else {
+      etiqueta = `${formatoPrecio.format(desde)} – ${formatoPrecio.format(hasta)}`;
+    }
+
+    rangos.push({ id: `${desde}-${hasta}`, min: desde, max: hasta, etiqueta });
+    desde = corte;
+  }
+
+  rangos.push({
+    id: `${desde}-mas`,
+    min: desde,
+    max: Infinity,
+    etiqueta: `${formatoPrecio.format(desde)} o más`,
+  });
+
+  return rangos;
 };
 
 function Grupo({ titulo, children, abiertoInicial = false }) {
@@ -154,12 +199,6 @@ export default function Products() {
   const soloDisponibles = searchParams.get("disponible") === "1";
   const orden = searchParams.get("orden") ?? "destacados";
 
-  const filtrosActivos =
-    tallas.length +
-    colores.length +
-    (precio ? 1 : 0) +
-    (soloDisponibles ? 1 : 0);
-
   // ----------------------------------------------------------
   // URL
   // ----------------------------------------------------------
@@ -211,6 +250,17 @@ export default function Products() {
     tallasActuales.forEach((talla) => siguientes.append("talla", talla));
     coloresActuales.forEach((color) => siguientes.append("color", color));
 
+    // El rango de precio también depende de los precios de la categoría.
+    // Si el rango elegido ya no existe, se descarta.
+    const rangosPrecioCategoria = construirRangosPrecio(enCategoria);
+    const precioActual = siguientes.get("precio");
+    if (
+      precioActual &&
+      !rangosPrecioCategoria.some((rango) => rango.id === precioActual)
+    ) {
+      siguientes.delete("precio");
+    }
+
     setSearchParams(siguientes, { replace: true });
   };
 
@@ -261,6 +311,19 @@ export default function Products() {
     [base],
   );
 
+  // Los rangos salen de los precios reales de la selección actual, así que
+  // se adaptan cuando se cambia de categoría o se entra a ofertas.
+  const rangosPrecio = useMemo(() => construirRangosPrecio(base), [base]);
+
+  const rangoPrecioActivo =
+    rangosPrecio.find((rango) => rango.id === precio) ?? null;
+
+  const filtrosActivos =
+    tallas.length +
+    colores.length +
+    (rangoPrecioActivo ? 1 : 0) +
+    (soloDisponibles ? 1 : 0);
+
   const productosVisibles = useMemo(() => {
     let lista = base;
 
@@ -289,15 +352,12 @@ export default function Products() {
       });
     }
 
-    if (precio) {
-      const rango = RANGOS_PRECIO.find((item) => item.id === precio);
-
-      if (rango) {
-        lista = lista.filter(
-          (producto) =>
-            producto.precio >= rango.min && producto.precio <= rango.max,
-        );
-      }
+    if (rangoPrecioActivo) {
+      lista = lista.filter(
+        (producto) =>
+          producto.precio >= rangoPrecioActivo.min &&
+          producto.precio <= rangoPrecioActivo.max,
+      );
     }
 
     if (soloDisponibles) {
@@ -311,7 +371,7 @@ export default function Products() {
     }
 
     return lista;
-  }, [base, tallas, colores, precio, soloDisponibles, orden]);
+  }, [base, tallas, colores, rangoPrecioActivo, soloDisponibles, orden]);
 
   let titulo = "Nuestra colección";
   let subtitulo = "Encuentra tu estilo, celebra tu esencia.";
@@ -451,21 +511,26 @@ export default function Products() {
                   </Grupo>
                 )}
 
-                <Grupo titulo="Precio">
-                  {RANGOS_PRECIO.map((rango) => (
-                    <Casilla
-                      key={rango.id}
-                      activo={precio === rango.id}
-                      onClick={() =>
-                        actualizarParametros({
-                          precio: precio === rango.id ? null : rango.id,
-                        })
-                      }
-                    >
-                      {rango.etiqueta}
-                    </Casilla>
-                  ))}
-                </Grupo>
+                {rangosPrecio.length > 0 && (
+                  <Grupo titulo="Precio">
+                    {rangosPrecio.map((rango) => (
+                      <Casilla
+                        key={rango.id}
+                        activo={rangoPrecioActivo?.id === rango.id}
+                        onClick={() =>
+                          actualizarParametros({
+                            precio:
+                              rangoPrecioActivo?.id === rango.id
+                                ? null
+                                : rango.id,
+                          })
+                        }
+                      >
+                        {rango.etiqueta}
+                      </Casilla>
+                    ))}
+                  </Grupo>
+                )}
 
                 <Grupo titulo="Disponibilidad">
                   <Casilla
