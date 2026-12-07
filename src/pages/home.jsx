@@ -83,7 +83,7 @@ export default function Home() {
                 >
                   <Link
                     to={`/productos?categoria=${category.slug}`}
-                    className={`group relative block overflow-hidden bg-[#E8E4DF] ${
+                    className={`categoria-tile group relative block overflow-hidden bg-[#E8E4DF] ${
                       destacada
                         ? "aspect-[4/3] md:aspect-auto md:h-full"
                         : "aspect-[4/5]"
@@ -91,26 +91,33 @@ export default function Home() {
                   >
                     <img
                       src={category.image}
-                      alt={category.name}
+                      alt=""
                       loading="lazy"
                       style={{ objectPosition: category.position ?? "center" }}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
+                      className="categoria-img absolute inset-0 h-full w-full object-cover"
                     />
                     <span
                       aria-hidden="true"
                       className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent transition-opacity duration-500 group-hover:from-black/75"
                     />
-                    <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 md:p-5">
+                    <span className="categoria-etiqueta absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 md:p-5">
                       <span>
-                        <span className="block text-[12px] tracking-[0.3em] text-white/90">
+                        <span
+                          aria-hidden="true"
+                          className="block text-[12px] tracking-[0.3em] text-white/90"
+                        >
                           {String(index + 1).padStart(2, "0")}
                         </span>
-                        <span className="mt-1.5 block font-heading text-xl italic leading-none text-white md:text-2xl">
+                        <span className="relative mt-1.5 block w-fit font-heading text-xl italic leading-none text-white md:text-2xl">
                           {category.name}
+                          <span aria-hidden="true" className="categoria-linea" />
                         </span>
                       </span>
-                      <span className="translate-y-1 text-[12px] uppercase tracking-[0.24em] text-white/0 transition-all duration-500 group-hover:translate-y-0 group-hover:text-white/80">
-                        Ver
+                      <span
+                        aria-hidden="true"
+                        className="categoria-ver text-[12px] uppercase tracking-[0.24em] text-white/90"
+                      >
+                        Ver →
                       </span>
                     </span>
                   </Link>

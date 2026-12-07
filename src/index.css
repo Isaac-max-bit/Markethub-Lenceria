@@ -217,3 +217,74 @@ button:not(:disabled):active {
 footer :where(a[href], button, input, select, textarea):focus-visible {
   outline-color: var(--petal);
 }
+
+/* ============================================================
+   CATEGORÍAS DE LA PORTADA
+   La entrada es la de siempre (las fotos van apareciendo, ver
+   .aparecer). Al pasar el mouse (o enfocar con teclado) la foto se
+   acerca, el nombre sube y se dibuja una línea. En pantallas
+   táctiles el "Ver" siempre se ve.
+   ============================================================ */
+.categoria-img {
+  transition: scale 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.categoria-tile:hover .categoria-img,
+.categoria-tile:focus-visible .categoria-img {
+  scale: 1.07;
+}
+
+.categoria-etiqueta {
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.categoria-tile:hover .categoria-etiqueta,
+.categoria-tile:focus-visible .categoria-etiqueta {
+  transform: translateY(-6px);
+}
+
+.categoria-linea {
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  height: 1px;
+  width: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.categoria-tile:hover .categoria-linea,
+.categoria-tile:focus-visible .categoria-linea {
+  transform: scaleX(1);
+}
+
+.categoria-ver {
+  transition:
+    opacity 500ms ease,
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .categoria-ver {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  .categoria-tile:hover .categoria-ver,
+  .categoria-tile:focus-visible .categoria-ver {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .categoria-tile:hover .categoria-img,
+  .categoria-tile:focus-visible .categoria-img,
+  .categoria-tile:hover .categoria-etiqueta,
+  .categoria-tile:focus-visible .categoria-etiqueta {
+    scale: 1;
+    transform: none;
+  }
+}
