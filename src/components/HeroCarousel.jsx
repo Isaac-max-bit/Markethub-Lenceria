@@ -52,7 +52,7 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
             <Link
               to={slide.to}
               tabIndex={index === current ? 0 : -1}
-              className="relative block w-full aspect-[1920/700]"
+              className="relative block w-full aspect-[32/19] md:aspect-[96/37]"
             >
               <picture className="absolute inset-0 block h-full w-full">
                 <source media="(min-width: 768px)" srcSet={slide.image} />
@@ -60,8 +60,9 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
                 <img
                   src={slide.mobileImage}
                   alt={slide.alt}
+                  loading={index === 0 ? "eager" : "lazy"}
                   style={{ objectPosition: slide.position ?? "center" }}
-                  className="absolute inset-0 h-full w-full object-contain md:object-cover"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               </picture>
             </Link>

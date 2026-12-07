@@ -1,4 +1,6 @@
 import hero1 from "../assets/hero1.webp";
+import hero2 from "../assets/hero2.webp";
+import hero3 from "../assets/hero3.webp";
 import bannerEditorial from "../assets/banner-editorial.webp";
 import categoriaConjunto from "../assets/categoria-conjunto.jpg";
 import categoriaBrasier from "../assets/categoria-brasier.jpg";
@@ -19,14 +21,33 @@ const desdeCatalogo = (items) =>
     };
   });
 
-export const heroPrincipal = {
-  to: "/ofertas",
-  alt: "Super Sale: hasta 50% off en referencias seleccionadas",
-  image: hero1,
-  mobileImage: hero1,
-  // El encuadre deja ver el titular, el 50% y el botón sin cortar la cabeza.
-  position: "center 33%",
-};
+export const heroSlides = [
+  {
+    id: "super-sale",
+    to: "/ofertas",
+    alt: "Super Sale: hasta 50% de descuento en referencias seleccionadas",
+    image: hero1,
+    mobileImage: hero1,
+    // El encuadre deja ver el titular, el 50% y el botón sin cortar la cabeza.
+    position: "center 33%",
+  },
+  {
+    id: "hot-sale",
+    to: "/ofertas",
+    alt: "Hot Sale: hasta 20% de descuento en ofertas",
+    image: hero2,
+    mobileImage: hero2,
+    position: "center 45%",
+  },
+  {
+    id: "brasieres",
+    to: "/productos?categoria=brasieres",
+    alt: "Brasieres desde $39.900",
+    image: hero3,
+    mobileImage: hero3,
+    position: "center 40%",
+  },
+];
 
 // Cinco fotos editoriales en blanco y negro, recortadas 4:5 y con el mismo
 // tono (ver scripts de conversión). La primera ocupa el bloque grande.

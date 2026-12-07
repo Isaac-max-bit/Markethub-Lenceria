@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import HeroCarousel from "../components/HeroCarousel";
 import ProductCard from "../components/ProductCard";
 import ProductCarousel from "../components/ProductCarousel";
 import SectionTitle from "../components/SectionTitle";
@@ -7,7 +8,7 @@ import EstadoCatalogo from "../components/EstadoCatalogo";
 import { aTarjeta } from "../api/catalogo";
 import { useProductos } from "../hooks/useProductos";
 import {
-  heroPrincipal,
+  heroSlides,
   categories,
   editorialBanner,
   benefits,
@@ -45,22 +46,7 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative w-full overflow-hidden bg-white">
-        <Link
-          to={heroPrincipal.to}
-          className="relative block aspect-[32/19] w-full md:aspect-[96/37]"
-        >
-          <picture className="absolute inset-0 block h-full w-full">
-            <source media="(min-width: 768px)" srcSet={heroPrincipal.image} />
-            <img
-              src={heroPrincipal.mobileImage}
-              alt={heroPrincipal.alt}
-              style={{ objectPosition: heroPrincipal.position ?? "center" }}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          </picture>
-        </Link>
-      </section>
+      <HeroCarousel slides={heroSlides} interval={6000} />
 
       {/* Cuadrícula editorial de categorías */}
       <section className="border-y border-border/60 bg-white">
