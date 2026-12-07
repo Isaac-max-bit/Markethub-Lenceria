@@ -35,8 +35,11 @@ export const eliminarDelCarrito = (id) =>
 export const vaciarCarrito = () => api("/carrito", { method: "DELETE" });
 
 /** POST /carrito/confirmar — convierte el carrito en pedido. */
-export const confirmarPedido = () =>
-  api("/carrito/confirmar", { method: "POST", body: {} });
+export const confirmarPedido = (codigo) =>
+  api("/carrito/confirmar", {
+    method: "POST",
+    body: codigo ? { codigo } : {},
+  });
 
 /** GET /carrito/pedidos — historial de pedidos del usuario. */
 export const obtenerPedidos = ({ signal } = {}) =>

@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { CheckCircle2, Mail, Truck } from "lucide-react";
 import { formatoPrecio } from "../api/catalogo";
+import OrderTracking from "./OrderTracking";
+import { useSeguimiento } from "../hooks/useSeguimiento";
 
 const ICON_STROKE = 1.25;
 
@@ -32,13 +34,20 @@ const METODOS = {
 
 /**
  * Confirmación del pedido. Recibe la respuesta del backend
- * (`{ pedido, items, total, contacto }`) y el método de pago elegido.
+ * (`{ pedido, items, subtotal, total, descuento, contacto }`) y el
+ * método de pago elegido.
  */
 export default function OrderConfirmation({ resultado, metodoPago }) {
   const pedido = resultado?.pedido;
   const items = Array.isArray(resultado?.items) ? resultado.items : [];
   const total = Number(resultado?.total ?? pedido?.total) || 0;
+  const descuento = resultado?.descuento ?? null;
+  const subtotal =
+    Number(resultado?.subtotal ?? (total + (Number(descuento?.monto) || 0))) ||
+    total;
   const idPedido = pedido?.id_pedido;
+  const seguimiento = useSeguimiento(idPedido);
+  const pedidoActual = seguimiento ? { ...pedido, ...seguimiento } : pedido;
   const metodo = pedido?.metodo_pago ?? metodoPago;
   const metodoInfo = METODOS[metodo] ?? METODOS.contraentrega;
   const nombreMetodo = pedido?.metodo_pago_nombre ?? metodoInfo.nombre;
@@ -72,6 +81,12 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
               Te contactaremos a nombre de{" "}
               <span className="font-medium text-wine">{contacto.nombre}</span>.
             </p>
+          )}
+
+          {idPedido && (
+            <div className="mt-6 border-y border-border py-4">
+              <OrderTracking pedido={pedidoActual} compacto />
+            </div>
           )}
 
           {items.length > 0 && (
@@ -127,10 +142,31 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
           )}
 
           <dl className="mt-4 space-y-2 text-sm">
-            <div className="flex justify-between gap-4">
-              <dt className="text-mauve">Total</dt>
-              <dd className="font-medium text-wine">{formato(total)}</dd>
-            </div>
+            {descuento ? (
+              <>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-mauve">Subtotal</dt>
+                  <dd className="text-plum">{formato(subtotal)}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-mauve">
+                    Descuento ({descuento.codigo})
+                  </dt>
+                  <dd className="text-dusty-rose">
+                    −{formato(descuento.monto)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 border-t border-border pt-2">
+                  <dt className="font-medium text-wine">Total</dt>
+                  <dd className="font-medium text-wine">{formato(total)}</dd>
+                </div>
+              </>
+            ) : (
+              <div className="flex justify-between gap-4">
+                <dt className="text-mauve">Total</dt>
+                <dd className="font-medium text-wine">{formato(total)}</dd>
+              </div>
+            )}
             <div className="flex justify-between gap-4">
               <dt className="text-mauve">Método de pago</dt>
               <dd className="text-plum">{nombreMetodo}</dd>

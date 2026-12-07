@@ -62,7 +62,7 @@ function Dato({ icono: Icono, etiqueta, valor, enlace }) {
         <Icono size={16} strokeWidth={1.7} aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] uppercase tracking-[0.14em] text-muted">
+        <p className="text-[12px] uppercase tracking-[0.14em] text-muted">
           {etiqueta}
         </p>
         {valor && enlace ? (
@@ -358,7 +358,7 @@ export default function Clientes() {
                     </span>
 
                     <span
-                      className={`hidden shrink-0 px-[9px] py-1 text-[10px] uppercase tracking-[0.12em] sm:inline-flex ${
+                      className={`hidden shrink-0 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] sm:inline-flex ${
                         rolDe(cliente) === "cliente"
                           ? "bg-act text-ink"
                           : "bg-champagne/35 text-ink"

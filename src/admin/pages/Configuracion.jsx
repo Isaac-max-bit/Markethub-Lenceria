@@ -9,7 +9,7 @@ const campoBase =
 "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent";
 
 const etiquetaCampo = 
-"mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-muted";
+"mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted";
 
 // Claves que acepta el backend (configuracion.servicio.js).
 const VACIO = {

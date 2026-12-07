@@ -56,6 +56,13 @@ export default function Register() {
         </div>
 
         <div className="card-content">
+          {location.state?.motivo === "checkout" && (
+            <p className="form-message form-message-info">
+              Crea tu cuenta para completar tu pedido. Los productos de tu
+              carrito se guardarán automáticamente.
+            </p>
+          )}
+
           <div className="input-group">
             <label htmlFor="reg-nombre">Nombre completo</label>
             <div className="input-box">

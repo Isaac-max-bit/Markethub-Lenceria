@@ -45,7 +45,7 @@ function Etiqueta({ children, htmlFor }) {
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-muted"
+      className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted"
     >
       {children}
     </label>
@@ -72,9 +72,25 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
         : "",
     stock: producto ? String(stockDe(producto)) : "0",
   }));
+  const [enOferta, setEnOferta] = useState(() => {
+    const precio = Number(producto?.precio);
+    const anterior = Number(producto?.precio_anterior);
+    return Number.isFinite(precio) && Number.isFinite(anterior) && anterior > precio;
+  });
   const [archivos, setArchivos] = useState([]);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+
+  const precioNum = form.precio.trim() === "" ? NaN : Number(form.precio);
+  const anteriorNum =
+    form.precio_anterior.trim() === "" ? NaN : Number(form.precio_anterior);
+  const descuentoPorcentaje =
+    Number.isFinite(precioNum) &&
+    Number.isFinite(anteriorNum) &&
+    precioNum >= 0 &&
+    anteriorNum > precioNum
+      ? Math.round((1 - precioNum / anteriorNum) * 100)
+      : 0;
 
   const cambiar = (campo) => (evento) => {
     setForm((actual) => ({ ...actual, [campo]: evento.target.value }));
@@ -120,14 +136,17 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
     }
 
     const anteriorTexto = form.precio_anterior.trim();
-    const precioAnterior = anteriorTexto === "" ? null : Number(anteriorTexto);
+    const precioAnterior = enOferta ? Number(anteriorTexto) : null;
 
-    if (
-      precioAnterior !== null &&
-      (!Number.isFinite(precioAnterior) || precioAnterior < 0)
-    ) {
-      setError("El precio anterior debe ser un número mayor o igual a cero.");
-      return;
+    if (enOferta) {
+      if (anteriorTexto === "" || !Number.isFinite(precioAnterior)) {
+        setError("Escribe el precio antes de la oferta.");
+        return;
+      }
+      if (precioAnterior <= precio) {
+        setError("El precio antes debe ser mayor al precio de venta.");
+        return;
+      }
     }
 
     const datos = {
@@ -232,7 +251,7 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
               className={campoBase}
             />
             {tieneVariantes && (
-              <p className="mt-1.5 text-[11px] text-muted">
+              <p className="mt-1.5 text-[12px] text-muted">
                 Se calcula desde las {producto.variantes.length} variantes del
                 producto.
               </p>
@@ -240,7 +259,7 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
           </div>
 
           <div>
-            <Etiqueta htmlFor="producto-precio">Precio</Etiqueta>
+            <Etiqueta htmlFor="producto-precio">Precio de venta</Etiqueta>
             <input
               id="producto-precio"
               type="number"
@@ -251,23 +270,86 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
               placeholder="49900"
               className={campoBase}
             />
+            <p className="mt-1.5 text-[12px] text-muted">
+              Lo que paga la clienta.
+            </p>
           </div>
 
           <div>
-            <Etiqueta htmlFor="producto-precio-anterior">
-              Precio anterior (opcional)
-            </Etiqueta>
-            <input
-              id="producto-precio-anterior"
-              type="number"
-              min="0"
-              step="1"
-              value={form.precio_anterior}
-              onChange={cambiar("precio_anterior")}
-              placeholder="Sin descuento"
-              className={campoBase}
-            />
+            <span className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+              Descuento
+            </span>
+            <label className="flex h-11 cursor-pointer items-center justify-between border border-border bg-page px-3">
+              <span className="text-sm text-ink">
+                {enOferta ? "En oferta" : "Sin oferta"}
+              </span>
+              <span className="relative inline-flex h-6 w-11 items-center">
+                <input
+                  type="checkbox"
+                  checked={enOferta}
+                  onChange={(evento) => {
+                    setEnOferta(evento.target.checked);
+                    setError("");
+                  }}
+                  className="peer sr-only"
+                />
+                <span className="h-6 w-11 rounded-full bg-border transition-colors peer-checked:bg-dusty-rose peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent" />
+                <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+              </span>
+            </label>
+            <p className="mt-1.5 text-[12px] text-muted">
+              Muestra el precio anterior tachado.
+            </p>
           </div>
+
+          {enOferta && (
+            <>
+              <div>
+                <Etiqueta htmlFor="producto-precio-anterior">
+                  Precio antes
+                </Etiqueta>
+                <input
+                  id="producto-precio-anterior"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={form.precio_anterior}
+                  onChange={cambiar("precio_anterior")}
+                  placeholder="99900"
+                  className={campoBase}
+                />
+                <p className="mt-1.5 text-[12px] text-muted">
+                  Debe ser mayor al precio de venta.
+                </p>
+              </div>
+
+              <div className="flex flex-col justify-end">
+                <div className="border border-border bg-act/40 px-3 py-2">
+                  <p className="text-[12px] uppercase tracking-[0.14em] text-muted">
+                    La clienta verá
+                  </p>
+                  {descuentoPorcentaje > 0 ? (
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink">
+                      <span className="font-medium">
+                        {formatoPrecio.format(precioNum)}
+                      </span>
+                      <span className="text-muted line-through">
+                        {formatoPrecio.format(anteriorNum)}
+                      </span>
+                      <span className="bg-dusty-rose px-1.5 py-0.5 text-[12px] uppercase tracking-[0.1em] text-white">
+                        −{descuentoPorcentaje}%
+                      </span>
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                      Escribe un precio antes mayor al de venta para ver la
+                      vista previa.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
 
           <div className="sm:col-span-2">
             <Etiqueta htmlFor="producto-descripcion">Descripción</Etiqueta>
@@ -282,7 +364,7 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
           </div>
 
           <div className="sm:col-span-2">
-            <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+            <span className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
               Imágenes
             </span>
 
@@ -684,7 +766,7 @@ export default function Productos() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-border text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+                <tr className="border-b border-border text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
                   <th className="px-5 py-3 font-medium">Producto</th>
                   <th className="px-4 py-3 font-medium">Categoría</th>
                   <th className="px-4 py-3 font-medium">Precio</th>
@@ -729,7 +811,7 @@ export default function Productos() {
                       </td>
 
                       <td className="px-4 py-3">
-                        <span className="inline-flex bg-act px-[9px] py-1 text-[10px] uppercase tracking-[0.12em] text-ink">
+                        <span className="inline-flex bg-act px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] text-ink">
                           {producto.categoria || "Sin categoría"}
                         </span>
                       </td>

@@ -5,6 +5,7 @@ import { obtenerPedidos } from "../api/carrito";
 import { aTarjeta, formatoPrecio } from "../api/catalogo";
 import { actualizarUsuarioSesion, cerrarSesion, obtenerToken } from "../api/sesion";
 import { actualizarPerfil } from "../api/usuarios";
+import OrderTracking from "../components/OrderTracking";
 import ProductCarousel from "../components/ProductCarousel";
 import { useProductos } from "../hooks/useProductos";
 import { useSesion } from "../hooks/useSesion";
@@ -92,6 +93,11 @@ function DetallePedido({ pedido }) {
           {(pedido.estado || "Sin estado").toLowerCase()}
         </span>
       </div>
+
+      <div className="mt-4 rounded border border-border bg-cream/40 px-4 py-4">
+        <OrderTracking pedido={pedido} compacto />
+      </div>
+
       <ul className="divide-y divide-border/70">
         {pedido.items.map((i) => (
           <li key={i.id_detalle} className="flex gap-4 py-4">
@@ -422,8 +428,17 @@ export default function Account() {
   const navigate = useNavigate();
   const [pedidos, setPedidos] = useState(null);
   const [error, setError] = useState(null);
+  const [ahora, setAhora] = useState(() => Date.now());
 
   const logueado = Boolean(usuario && obtenerToken());
+
+  // Reloj para saber si un pedido sigue siendo reciente sin llamar a
+  // Date.now() durante el render.
+  useEffect(() => {
+    if (!logueado) return undefined;
+    const intervalo = setInterval(() => setAhora(Date.now()), 15000);
+    return () => clearInterval(intervalo);
+  }, [logueado]);
 
   useEffect(() => {
     if (!logueado) return;
@@ -433,6 +448,40 @@ export default function Account() {
       .catch((e) => e.name !== "AbortError" && setError(e));
     return () => control.abort();
   }, [logueado]);
+
+  // Mientras haya pedidos activos y recientes, refresca para ver el
+  // cambio de estado en vivo (la demo avanza PENDIENTE -> ENTREGADO
+  // en 10 s). Los pedidos viejos no se consultan cada 3 s.
+  const hayActivos = (pedidos ?? []).some((pedido) => {
+    const estado = String(pedido.estado || "").toUpperCase();
+    if (estado !== "PENDIENTE" && estado !== "EN CAMINO") return false;
+
+    const fecha = new Date(pedido.fecha).getTime();
+    return Number.isFinite(fecha) && ahora - fecha < 120000;
+  });
+
+  useEffect(() => {
+    if (!logueado || !hayActivos) return undefined;
+
+    const control = new AbortController();
+    const intervalo = setInterval(() => {
+      obtenerPedidos({ signal: control.signal })
+        .then((d) => {
+          if (control.signal.aborted) return;
+          setPedidos(Array.isArray(d) ? d : []);
+        })
+        .catch((e) => {
+          if (e.name !== "AbortError") {
+            // Silencioso: el siguiente ciclo vuelve a intentar.
+          }
+        });
+    }, 3000);
+
+    return () => {
+      clearInterval(intervalo);
+      control.abort();
+    };
+  }, [logueado, hayActivos]);
 
   if (!logueado) return <Navigate to="/login" replace state={{ desde: "/cuenta" }} />;
 

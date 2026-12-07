@@ -3,6 +3,9 @@ import { Routes, Route, Navigate } from "react-router-dom";
 // Componentes generales
 import ScrollToTop from "../components/ScrollToTop";
 
+// Protección de rutas
+import RutaCuenta from "./RutaCuenta";
+
 // Autenticación
 import AuthLayout from "../pages/auth/AuthLayout";
 import Login from "../pages/auth/Login";
@@ -61,7 +64,12 @@ export default function AppRouter() {
           <Route path="/productos" element={<Products />} />
           <Route path="/productos/:id" element={<ProductDetail />} />
           <Route path="/carrito" element={<Cart />} />
-          <Route path="/pago" element={<Payment />} />
+
+          {/* El pago exige cuenta: sin sesión redirige al registro. */}
+          <Route element={<RutaCuenta />}>
+            <Route path="/pago" element={<Payment />} />
+          </Route>
+
           <Route path="/ofertas" element={<Products />} />
           <Route path="/buscar" element={<Search />} />
           <Route path="/guia-de-tallas" element={<SizeGuide />} />

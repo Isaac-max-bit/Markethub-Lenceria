@@ -69,7 +69,7 @@ function Dato({ icono: Icono, etiqueta, valor, enlace }) {
         <Icono size={16} strokeWidth={1.7} aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] uppercase tracking-[0.14em] text-muted">
+        <p className="text-[12px] uppercase tracking-[0.14em] text-muted">
           {etiqueta}
         </p>
         {valor && enlace ? (
@@ -368,7 +368,7 @@ export default function Usuarios() {
                     </span>
 
                     {rolDe(cliente) !== "cliente" && (
-                      <span className="hidden shrink-0 bg-champagne/35 px-[9px] py-1 text-[10px] uppercase tracking-[0.12em] text-ink sm:inline-flex">
+                      <span className="hidden shrink-0 bg-champagne/35 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] text-ink sm:inline-flex">
                         {ROLES[rolDe(cliente)] ?? "Usuario"}
                       </span>
                     )}

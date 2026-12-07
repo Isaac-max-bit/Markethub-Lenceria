@@ -22,6 +22,9 @@ const fechaCorta = new Intl.DateTimeFormat("es-CO", {
   day: "2-digit",
   month: "short",
   year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
 });
 
 const formatearFecha = (valor) => {
@@ -150,7 +153,7 @@ function FilaPedido({ pedido, abierto, onAlternar, onCambiar }) {
         </span>
 
         <span
-          className={`hidden shrink-0 px-[9px] py-1 text-[10px] uppercase tracking-[0.12em] sm:inline-flex ${
+          className={`hidden shrink-0 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] sm:inline-flex ${
             ESTILO_ESTADO[pedido.estado] ?? "bg-border text-muted"
           }`}
         >
@@ -174,7 +177,7 @@ function FilaPedido({ pedido, abierto, onAlternar, onCambiar }) {
       {abierto && (
         <div className="grid gap-5 border-t border-border bg-page/40 px-5 py-5 md:grid-cols-2">
           <div>
-            <h4 className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+            <h4 className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
               Cliente
             </h4>
             <dl className="mt-2 space-y-1 text-sm text-ink">
@@ -188,7 +191,7 @@ function FilaPedido({ pedido, abierto, onAlternar, onCambiar }) {
               </div>
             </dl>
 
-            <h4 className="mt-5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+            <h4 className="mt-5 text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
               Cambiar estado
             </h4>
             {bloqueado ? (
@@ -213,7 +216,7 @@ function FilaPedido({ pedido, abierto, onAlternar, onCambiar }) {
           </div>
 
           <div>
-            <h4 className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+            <h4 className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
               Productos
             </h4>
             <ul className="mt-2 divide-y divide-border border border-border bg-card">
@@ -254,6 +257,14 @@ export default function Pedidos() {
   const [abierto, setAbierto] = useState(null);
   const [cambio, setCambio] = useState(null);
   const [aviso, setAviso] = useState(null);
+  const [ahora, setAhora] = useState(() => Date.now());
+
+  // Reloj para detectar pedidos recientes sin llamar a Date.now()
+  // durante el render.
+  useEffect(() => {
+    const intervalo = setInterval(() => setAhora(Date.now()), 15000);
+    return () => clearInterval(intervalo);
+  }, []);
 
   const cerrarAviso = useCallback(() => setAviso(null), []);
 
@@ -293,6 +304,30 @@ export default function Pedidos() {
     return () => controlador.abort();
   }, [cargar]);
 
+  // Solo para el indicador "En vivo": hay un pedido activo y reciente.
+  const hayActivos = pedidos.some((pedido) => {
+    if (!["PENDIENTE", "EN CAMINO"].includes(pedido.estado)) return false;
+
+    const fecha = new Date(pedido.fecha).getTime();
+    return Number.isFinite(fecha) && ahora - fecha < 120000;
+  });
+
+  // Refresco en vivo: detecta pedidos nuevos y cambios de estado sin
+  // recargar la página. Se pausa si la pestaña no está visible.
+  useEffect(() => {
+    const controlador = new AbortController();
+    const intervalo = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        cargar(controlador.signal, true);
+      }
+    }, 5000);
+
+    return () => {
+      clearInterval(intervalo);
+      controlador.abort();
+    };
+  }, [cargar]);
+
   const alCambiar = useCallback(
     async (mensaje) => {
       setCambio(null);
@@ -329,9 +364,20 @@ export default function Pedidos() {
   return (
     <section className="space-y-5">
       <header>
-        <h1 className="font-display text-[28px] font-semibold text-ink">
-          Pedidos
-        </h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-[28px] font-semibold text-ink">
+            Pedidos
+          </h1>
+          {hayActivos && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-emerald-800">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              En vivo
+            </span>
+          )}
+        </div>
         <p className="mt-1 text-base text-muted">
           {pedidos.length} pedidos · se muestran los 500 más recientes
         </p>

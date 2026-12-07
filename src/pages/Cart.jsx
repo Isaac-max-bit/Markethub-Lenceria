@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { formatoPrecio } from "../api/catalogo";
+import DescuentoCodigo from "../components/DescuentoCodigo";
 import { useCarrito } from "../context/CarritoContext";
+import { useDescuento } from "../hooks/useDescuento";
 
 const ICON_STROKE = 1.25;
 
@@ -211,6 +213,19 @@ export default function Cart() {
   const [idEnProceso, setIdEnProceso] = useState(null);
   const [aviso, setAviso] = useState(null);
 
+  const {
+    disponibles,
+    codigo,
+    setCodigo,
+    descuento,
+    error: errorDescuento,
+    cargando: cargandoDescuento,
+    aplicar: aplicarDescuento,
+    quitar: quitarDescuento,
+  } = useDescuento(total);
+
+  const totalConDescuento = descuento ? descuento.total : total;
+
   const cambiarCantidad = async (item, nuevaCantidad) => {
     if (nuevaCantidad < 1) return;
     if (item.stock > 0 && nuevaCantidad > item.stock) return;
@@ -338,6 +353,16 @@ export default function Cart() {
                 <dt className="text-mauve">Artículos ({cantidad})</dt>
                 <dd className="text-plum">{formatoPrecio.format(total)}</dd>
               </div>
+              {descuento && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-mauve">
+                    Descuento ({descuento.codigo})
+                  </dt>
+                  <dd className="text-dusty-rose">
+                    −{formatoPrecio.format(descuento.monto)}
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between gap-4">
                 <dt className="text-mauve">Envío</dt>
                 <dd className="text-right text-mauve">
@@ -347,18 +372,36 @@ export default function Cart() {
               <div className="flex justify-between gap-4 border-t border-border pt-4 text-base">
                 <dt className="font-medium text-wine">Total</dt>
                 <dd className="font-medium text-wine">
-                  {formatoPrecio.format(total)}
+                  {formatoPrecio.format(totalConDescuento)}
                 </dd>
               </div>
             </dl>
 
+            <div className="mt-5">
+              <DescuentoCodigo
+                disponibles={disponibles}
+                codigo={codigo}
+                onCodigo={setCodigo}
+                descuento={descuento}
+                error={errorDescuento}
+                cargando={cargandoDescuento}
+                onAplicar={aplicarDescuento}
+                onQuitar={quitarDescuento}
+              />
+            </div>
+
             <Link
-              to="/pago"
+              to={esInvitado ? "/registro" : "/pago"}
+              state={
+                esInvitado
+                  ? { desde: "/pago", motivo: "checkout" }
+                  : undefined
+              }
               className={`mt-6 flex h-11 w-full items-center justify-center bg-wine text-xs font-medium uppercase tracking-wide text-white transition-colors hover:bg-dusty-rose ${
                 bloqueado ? "pointer-events-none opacity-60" : ""
               }`}
             >
-              Ir a pagar
+              {esInvitado ? "Crear cuenta para pagar" : "Ir a pagar"}
             </Link>
 
             <button
@@ -372,14 +415,22 @@ export default function Cart() {
 
             {esInvitado ? (
               <p className="mt-5 border-t border-border pt-4 text-xs leading-relaxed text-mauve">
-                Estás comprando como invitado. Al pagar solo te pediremos los
-                datos para la entrega.{" "}
+                Para completar tu pedido necesitas una cuenta. Tus productos se
+                guardan y pasan a tu cuenta al registrarte.{" "}
                 <Link
-                  to="/login"
-                  state={{ desde: "/pago" }}
+                  to="/registro"
+                  state={{ desde: "/pago", motivo: "checkout" }}
                   className="font-medium text-dusty-rose underline underline-offset-4 hover:text-wine"
                 >
-                  ¿Ya tienes cuenta?
+                  Crear cuenta
+                </Link>
+                {" · "}
+                <Link
+                  to="/login"
+                  state={{ desde: "/pago", motivo: "checkout" }}
+                  className="font-medium text-dusty-rose underline underline-offset-4 hover:text-wine"
+                >
+                  Ya tengo cuenta
                 </Link>
               </p>
             ) : (

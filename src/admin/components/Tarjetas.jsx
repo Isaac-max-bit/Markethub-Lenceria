@@ -40,7 +40,7 @@ export function Panel({ titulo, detalle, children }) {
           {titulo}
         </h3>
         {detalle && (
-          <span className="text-[11px] uppercase tracking-[0.16em] text-muted">
+          <span className="text-[12px] uppercase tracking-[0.16em] text-muted">
             {detalle}
           </span>
         )}

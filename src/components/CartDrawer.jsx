@@ -119,6 +119,7 @@ export default function CartDrawer() {
     cargando,
     procesando,
     error,
+    esInvitado,
     carritoAbierto,
     actualizar,
     eliminar,
@@ -282,11 +283,16 @@ export default function CartDrawer() {
             </p>
 
             <Link
-              to="/pago"
+              to={esInvitado ? "/registro" : "/pago"}
+              state={
+                esInvitado
+                  ? { desde: "/pago", motivo: "checkout" }
+                  : undefined
+              }
               onClick={cerrarCarrito}
               className="mt-4 flex h-11 w-full items-center justify-center bg-wine text-xs font-medium uppercase tracking-wide text-white transition-colors hover:bg-dusty-rose"
             >
-              Ir a pagar
+              {esInvitado ? "Crear cuenta para pagar" : "Ir a pagar"}
             </Link>
 
             <Link

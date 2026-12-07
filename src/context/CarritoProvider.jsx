@@ -13,7 +13,6 @@ import {
   leerCarritoInvitado,
   limpiarCarritoInvitado,
 } from "../api/carritoInvitado";
-import { crearPedidoInvitado } from "../api/pedido";
 import { cerrarSesion } from "../api/sesion";
 import { useSesion } from "../hooks/useSesion";
 import { CarritoContext } from "./CarritoContext";
@@ -292,12 +291,12 @@ export function CarritoProvider({ children }) {
   }, [usuarioId, ejecutar]);
 
   // Solo para usuarios con sesión: convierte el carrito del servidor.
-  const confirmar = useCallback(async () => {
+  const confirmar = useCallback(async (codigo) => {
     setProcesando(true);
     setError(null);
 
     try {
-      const datos = await apiConfirmar();
+      const datos = await apiConfirmar(codigo);
       setCarrito(CARRITO_VACIO);
       return datos;
     } catch (fallo) {
@@ -309,37 +308,8 @@ export function CarritoProvider({ children }) {
     }
   }, []);
 
-  // Compra sin cuenta: envía las líneas guardadas y los datos del
-  // formulario. El backend responde con el pedido y el total real.
-  const pagarComoInvitado = useCallback(async (datos) => {
-    setProcesando(true);
-    setError(null);
-
-    try {
-      const invitado = leerCarritoInvitado();
-
-      if (invitado.items.length === 0) {
-        throw new Error("Tu carrito está vacío");
-      }
-
-      const resultado = await crearPedidoInvitado({
-        ...datos,
-        items: invitado.items.map(({ variante_id, cantidad }) => ({
-          variante_id,
-          cantidad,
-        })),
-      });
-
-      limpiarCarritoInvitado();
-      setCarrito(CARRITO_VACIO);
-      return resultado;
-    } catch (fallo) {
-      setError(fallo);
-      throw fallo;
-    } finally {
-      setProcesando(false);
-    }
-  }, []);
+  // Compra sin cuenta: ya no se permite. El checkout exige sesión y el
+  // backend solo crea pedidos con `POST /carrito/confirmar`.
 
   const limpiarError = useCallback(() => setError(null), []);
 
@@ -360,7 +330,6 @@ export function CarritoProvider({ children }) {
       eliminar,
       vaciar,
       confirmar,
-      pagarComoInvitado,
       abrirCarrito,
       cerrarCarrito,
       limpiarError,
@@ -378,7 +347,6 @@ export function CarritoProvider({ children }) {
       eliminar,
       vaciar,
       confirmar,
-      pagarComoInvitado,
       abrirCarrito,
       cerrarCarrito,
       limpiarError,

@@ -73,3 +73,25 @@ button:not(:disabled),
 select {
   cursor: pointer;
 }
+
+/* Entrada suave para los mensajes rotativos de la barra superior. */
+@keyframes anuncio-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anuncio-entrar {
+  animation: anuncio-entrar 400ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anuncio-entrar {
+    animation: none;
+  }
+}

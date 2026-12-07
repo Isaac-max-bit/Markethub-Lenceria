@@ -1,11 +1,14 @@
 import { api } from "./client";
 
 // ============================================================
-// PEDIDOS SIN CUENTA
-// El backend valida precios y stock; el navegador solo envía los
-// datos de contacto, envío y las variantes elegidas.
+// SEGUIMIENTO DE PEDIDOS
+// El estado y los tiempos son públicos; no exponen datos del cliente.
+// La creación de pedidos solo existe con sesión (POST /carrito/confirmar).
 // ============================================================
 
-/** POST /pedidos/invitado — registra la compra de un invitado. */
-export const crearPedidoInvitado = (datos) =>
-  api("/pedidos/invitado", { method: "POST", body: datos });
+/** GET /pedidos/:id/seguimiento — estado y tiempos del pedido. */
+export const obtenerSeguimiento = (id, { signal } = {}) =>
+  api(`/pedidos/${encodeURIComponent(id)}/seguimiento`, {
+    signal,
+    auth: false,
+  });

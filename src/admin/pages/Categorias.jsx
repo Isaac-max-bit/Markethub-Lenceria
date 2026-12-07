@@ -86,7 +86,7 @@ function FormularioCategoria({ categoria, onCerrar, onGuardado }) {
         <div className="px-6 py-5">
           <label
             htmlFor="categoria-nombre"
-            className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-muted"
+            className="mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted"
           >
             Nombre
           </label>
@@ -99,7 +99,7 @@ function FormularioCategoria({ categoria, onCerrar, onGuardado }) {
             autoFocus
             className={campoBase}
           />
-          <p className="mt-1.5 text-right text-[11px] text-muted">
+          <p className="mt-1.5 text-right text-[12px] text-muted">
             {nombre.trim().length}/60
           </p>
 
@@ -445,7 +445,7 @@ export default function Categorias() {
                   </div>
 
                   <span
-                    className={`hidden shrink-0 px-[9px] py-1 text-[10px] uppercase tracking-[0.12em] sm:inline-flex ${
+                    className={`hidden shrink-0 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] sm:inline-flex ${
                       vacia ? "bg-champagne/35 text-ink" : "bg-act text-ink"
                     }`}
                   >

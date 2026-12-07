@@ -24,7 +24,7 @@ const campoBase =
   "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent";
 
 const etiquetaCampo =
-  "mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-muted";
+  "mb-1.5 block text-[12px] font-medium uppercase tracking-[0.14em] text-muted";
 
 const fechaCorta = new Intl.DateTimeFormat("es-CO", {
   day: "2-digit",
@@ -640,7 +640,7 @@ export default function Descuentos() {
                   </div>
 
                   <span
-                    className={`hidden shrink-0 px-[9px] py-1 text-[10px] uppercase tracking-[0.12em] sm:inline-flex ${estado.clase}`}
+                    className={`hidden shrink-0 px-[9px] py-1 text-[12px] uppercase tracking-[0.12em] sm:inline-flex ${estado.clase}`}
                   >
                     {estado.texto}
                   </span>

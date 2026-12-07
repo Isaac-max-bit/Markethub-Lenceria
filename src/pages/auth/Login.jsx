@@ -48,6 +48,13 @@ export default function Login() {
         </div>
 
         <div className="card-content">
+          {location.state?.motivo === "checkout" && (
+            <p className="form-message form-message-info">
+              Para completar tu pedido necesitas una cuenta. Tus productos te
+              esperan en el carrito.
+            </p>
+          )}
+
           <div className="input-group">
             <label htmlFor="login-email">Correo electrónico</label>
             <div className="input-box">

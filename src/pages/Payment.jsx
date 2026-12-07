@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Lock, ShoppingBag, Truck, X } from "lucide-react";
 import { formatoPrecio } from "../api/catalogo";
 import { actualizarPerfil } from "../api/usuarios";
+import DescuentoCodigo from "../components/DescuentoCodigo";
 import { useCarrito } from "../context/CarritoContext";
+import { useDescuento } from "../hooks/useDescuento";
 import { useSesion } from "../hooks/useSesion";
 import { PAIS_POR_DEFECTO, UBICACIONES } from "../data/ubicaciones";
 import OrderConfirmation from "../components/OrderConfirmation";
@@ -72,7 +74,7 @@ function Encabezado() {
         Finalizar compra
       </h1>
       <p className="mt-3 text-mauve">
-        Solo necesitamos tus datos para entregar el pedido.
+        Completa tus datos de entrega y confirma tu pedido.
       </p>
     </section>
   );
@@ -142,9 +144,7 @@ export default function Payment() {
     cargando,
     procesando,
     error,
-    esInvitado,
     confirmar,
-    pagarComoInvitado,
     limpiarError,
   } = useCarrito();
 
@@ -154,6 +154,19 @@ export default function Payment() {
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState(null);
   const [metodoConfirmado, setMetodoConfirmado] = useState("contraentrega");
+
+  const {
+    disponibles,
+    codigo,
+    setCodigo,
+    descuento,
+    error: errorDescuento,
+    cargando: cargandoDescuento,
+    aplicar: aplicarDescuento,
+    quitar: quitarDescuento,
+  } = useDescuento(total);
+
+  const totalConDescuento = descuento ? descuento.total : total;
 
   // Si la persona inicia sesión, la página se vuelve a montar y los
   // campos se completan con los datos de su cuenta (ver formInicial).
@@ -257,40 +270,25 @@ export default function Payment() {
     setMetodoConfirmado(form.metodo_pago);
 
     try {
-      let resultado;
+      // Guardar los datos de entrega en el perfil. Si falla, el pedido
+      // se completa igual: no vale la pena bloquear la compra por esto.
+      const direccion = `${form.direccion.trim()}, ${form.ciudad.trim()}${
+        form.departamento.trim() ? `, ${form.departamento.trim()}` : ""
+      }`.slice(0, 200);
 
-      if (esInvitado) {
-        resultado = await pagarComoInvitado({
-          nombre: form.nombre.trim(),
-          email: form.email.trim(),
-          telefono: form.telefono.trim(),
-          direccion: form.direccion.trim(),
-          pais: form.pais,
-          ciudad: form.ciudad.trim(),
-          departamento: form.departamento.trim(),
-          notas: form.notas.trim(),
-          metodo_pago: form.metodo_pago,
+      try {
+        await actualizarPerfil({
+          telefono: form.telefono.trim().slice(0, 20),
+          direccion,
         });
-      } else {
-        // Guardar los datos de entrega en el perfil. Si falla, el pedido
-        // se completa igual: no vale la pena bloquear la compra por esto.
-        const direccion = `${form.direccion.trim()}, ${form.ciudad.trim()}${
-          form.departamento.trim() ? `, ${form.departamento.trim()}` : ""
-        }`.slice(0, 200);
-
-        try {
-          await actualizarPerfil({
-            telefono: form.telefono.trim().slice(0, 20),
-            direccion,
-          });
-        } catch {
-          // Silencioso: el pedido sigue adelante.
-        }
-
-        resultado = await confirmar();
+      } catch {
+        // Silencioso: el pedido sigue adelante.
       }
 
+      const resultado = await confirmar(descuento?.codigo);
+
       setPedido(resultado);
+      quitarDescuento();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (fallo) {
       setAviso(fallo.message);
@@ -592,6 +590,16 @@ export default function Payment() {
                 <dt className="text-mauve">Artículos ({cantidad})</dt>
                 <dd className="text-plum">{formatoPreciso(total)}</dd>
               </div>
+              {descuento && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-mauve">
+                    Descuento ({descuento.codigo})
+                  </dt>
+                  <dd className="text-dusty-rose">
+                    −{formatoPreciso(descuento.monto)}
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between gap-4">
                 <dt className="text-mauve">Envío</dt>
                 <dd className="text-right text-mauve">
@@ -601,10 +609,23 @@ export default function Payment() {
               <div className="flex justify-between gap-4 border-t border-border pt-4 text-base">
                 <dt className="font-medium text-wine">Total</dt>
                 <dd className="font-medium text-wine">
-                  {formatoPreciso(total)}
+                  {formatoPreciso(totalConDescuento)}
                 </dd>
               </div>
             </dl>
+
+            <div className="mt-5">
+              <DescuentoCodigo
+                disponibles={disponibles}
+                codigo={codigo}
+                onCodigo={setCodigo}
+                descuento={descuento}
+                error={errorDescuento}
+                cargando={cargandoDescuento}
+                onAplicar={aplicarDescuento}
+                onQuitar={quitarDescuento}
+              />
+            </div>
 
             <button
               type="submit"
@@ -614,28 +635,15 @@ export default function Payment() {
               {bloqueado ? "Confirmando…" : "Confirmar pedido"}
             </button>
 
-            {esInvitado ? (
-              <p className="mt-5 border-t border-border pt-4 text-xs leading-relaxed text-mauve">
-                Compras como invitado, sin crear cuenta.{" "}
-                <Link
-                  to="/login"
-                  state={{ desde: "/pago" }}
-                  className="font-medium text-dusty-rose underline underline-offset-4 hover:text-wine"
-                >
-                  Iniciar sesión
-                </Link>
-              </p>
-            ) : (
-              <p className="mt-5 flex items-start gap-2 border-t border-border pt-4 text-xs leading-relaxed text-mauve">
-                <Lock
-                  size={14}
-                  strokeWidth={ICON_STROKE}
-                  className="mt-0.5 shrink-0 text-champagne"
-                  aria-hidden="true"
-                />
-                Tu pedido quedará registrado en tu cuenta.
-              </p>
-            )}
+            <p className="mt-5 flex items-start gap-2 border-t border-border pt-4 text-xs leading-relaxed text-mauve">
+              <Lock
+                size={14}
+                strokeWidth={ICON_STROKE}
+                className="mt-0.5 shrink-0 text-champagne"
+                aria-hidden="true"
+              />
+              Tu pedido quedará registrado en tu cuenta.
+            </p>
 
             <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-mauve">
               <Truck
