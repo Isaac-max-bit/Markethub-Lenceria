@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Lock, ShoppingBag, Truck, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, Lock, ShoppingBag, Truck, X } from "lucide-react";
 import { formatoPrecio } from "../api/catalogo";
 import { actualizarPerfil } from "../api/usuarios";
 import DescuentoCodigo from "../components/DescuentoCodigo";
@@ -52,8 +52,10 @@ const formInicial = (usuario) => ({
 });
 
 const claseInput = (error) =>
-  `mt-2 h-11 w-full border bg-white px-3 text-sm text-plum outline-none transition-colors placeholder:text-mauve/60 focus:border-wine ${
-    error ? "border-[#c98b8b]" : "border-border"
+  `mt-2 h-11 w-full border px-3 text-sm text-plum outline-none transition-colors placeholder:text-mauve/60 ${
+    error
+      ? "border-red-600 bg-red-50 focus:border-red-700"
+      : "border-border bg-white focus:border-wine"
   }`;
 
 function Encabezado() {
@@ -80,19 +82,40 @@ function Encabezado() {
   );
 }
 
-function Campo({ id, label, error, ayuda, className = "", children }) {
+function Campo({
+  id,
+  label,
+  error,
+  ayuda,
+  requerido = false,
+  className = "",
+  children,
+}) {
   return (
     <div className={className}>
       <label
         htmlFor={id}
-        className="block text-xs uppercase tracking-wide text-mauve"
+        className={`block text-xs uppercase tracking-wide ${
+          error ? "font-semibold text-red-700" : "text-mauve"
+        }`}
       >
         {label}
+        {requerido && (
+          <span className="text-red-600" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
       </label>
       {children}
       {ayuda && !error && <p className="mt-1 text-[11px] text-mauve">{ayuda}</p>}
       {error && (
-        <p className="mt-1 text-xs text-wine" role="alert">
+        <p
+          id={`${id}-error`}
+          className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-red-700"
+          role="alert"
+        >
+          <AlertCircle size={12} strokeWidth={2} aria-hidden="true" />
           {error}
         </p>
       )}
@@ -380,6 +403,21 @@ export default function Payment() {
           noValidate
           className="grid gap-10 md:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14"
         >
+          {Object.keys(errores).length > 0 && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 md:col-span-2"
+            >
+              <AlertCircle
+                size={16}
+                strokeWidth={2}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <span>Revisa los campos marcados en rojo para continuar.</span>
+            </div>
+          )}
+
           <div className="space-y-10">
             <section>
               <div className="flex items-center gap-2 border-b border-border pb-3">

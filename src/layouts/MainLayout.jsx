@@ -59,10 +59,10 @@ export default function MainLayout() {
 
   return (
     <div className="min-h-screen bg-white font-body text-plum">
-      <div className="flex h-8 items-center justify-center overflow-hidden bg-petal px-4">
+      <div className="flex h-8 items-center justify-center overflow-hidden bg-[#d98a9b] px-4">
         <p
           key={mensaje}
-          className="anuncio-entrar font-body text-center text-[11px] font-semibold uppercase leading-none tracking-[0.18em] text-wine md:text-[12px] md:tracking-[0.24em]"
+          className="anuncio-entrar font-body text-center text-[11px] font-bold uppercase leading-none tracking-[0.18em] text-plum md:text-[12px] md:tracking-[0.24em]"
         >
           {mensaje}
         </p>

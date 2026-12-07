@@ -3,25 +3,22 @@ import { Link } from "react-router-dom";
 
 export default function HeroCarousel({ slides, interval = 6500 }) {
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   const goTo = (index) => {
     setCurrent((index + slides.length) % slides.length);
   };
 
+  // Avanza solo, sin pausarse al pasar el mouse. Con movimiento reducido
+  // el cambio es instantáneo (ver motion-reduce en la lista).
   useEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (paused || reduceMotion || slides.length < 2) return;
+    if (slides.length < 2) return;
 
     const timer = setTimeout(() => {
       setCurrent((i) => (i + 1) % slides.length);
     }, interval);
 
     return () => clearTimeout(timer);
-  }, [current, paused, slides.length, interval]);
+  }, [current, slides.length, interval]);
 
   if (!slides.length) return null;
 
@@ -30,14 +27,6 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
       aria-roledescription="carrusel"
       aria-label="Colecciones destacadas"
       className="group relative w-full overflow-hidden bg-silk"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) {
-          setPaused(false);
-        }
-      }}
     >
       <ul
         className="flex w-full transition-transform duration-700 ease-out motion-reduce:transition-none"

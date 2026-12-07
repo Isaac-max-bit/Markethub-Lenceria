@@ -23,6 +23,14 @@ const desdeCatalogo = (items) =>
 
 export const heroSlides = [
   {
+    id: "brasieres",
+    to: "/productos?categoria=brasieres",
+    alt: "Brasieres desde $39.900",
+    image: hero3,
+    mobileImage: hero3,
+    position: "center 40%",
+  },
+  {
     id: "super-sale",
     to: "/ofertas",
     alt: "Super Sale: hasta 50% de descuento en referencias seleccionadas",
@@ -38,14 +46,6 @@ export const heroSlides = [
     image: hero2,
     mobileImage: hero2,
     position: "center 45%",
-  },
-  {
-    id: "brasieres",
-    to: "/productos?categoria=brasieres",
-    alt: "Brasieres desde $39.900",
-    image: hero3,
-    mobileImage: hero3,
-    position: "center 40%",
   },
 ];
 
