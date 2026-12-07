@@ -26,6 +26,19 @@ const variantesDisponibles = (producto) =>
     (variante) => (Number(variante.stock) || 0) > 0,
   );
 
+// Un producto sin ninguna variante disponible no se muestra en el catálogo.
+// Las tallas agotadas de un producto que sí tiene stock se siguen viendo en
+// la ficha, pero deshabilitadas y tachadas.
+const tieneStock = (producto) => {
+  const variantes = producto.variantes ?? [];
+
+  if (variantes.length > 0) {
+    return variantes.some((variante) => (Number(variante.stock) || 0) > 0);
+  }
+
+  return (Number(producto.stock) || 0) > 0;
+};
+
 const tallasDe = (producto) => {
   const todas = producto.variantes ?? [];
   if (todas.length === 0) return producto.tallas ?? [];
@@ -196,7 +209,6 @@ export default function Products() {
   const tallas = searchParams.getAll("talla");
   const colores = searchParams.getAll("color");
   const precio = searchParams.get("precio");
-  const soloDisponibles = searchParams.get("disponible") === "1";
   const orden = searchParams.get("orden") ?? "destacados";
 
   // ----------------------------------------------------------
@@ -230,10 +242,11 @@ export default function Products() {
     // Al cambiar de categoría se descartan los filtros que ya no
     // existen en ella (evita resultados vacíos por tallas/colores
     // de otra categoría).
-    const enCategoria =
+    const enCategoria = (
       id === "todos"
         ? productos
-        : productos.filter((producto) => producto.categoriaId === id);
+        : productos.filter((producto) => producto.categoriaId === id)
+    ).filter(tieneStock);
 
     const tallasValidas = new Set(enCategoria.flatMap(tallasDe));
     const coloresValidos = new Set(enCategoria.flatMap(coloresDe));
@@ -275,7 +288,7 @@ export default function Products() {
 
   const limpiarFiltros = () => {
     const siguientes = new URLSearchParams(searchParams);
-    ["talla", "color", "precio", "disponible", "orden"].forEach((clave) =>
+    ["talla", "color", "precio", "orden"].forEach((clave) =>
       siguientes.delete(clave),
     );
     setSearchParams(siguientes, { replace: true });
@@ -285,17 +298,16 @@ export default function Products() {
   // DATOS
   // ----------------------------------------------------------
   const base = useMemo(() => {
-    if (enOfertas) {
-      return productos.filter((producto) => producto.precioAnterior);
-    }
+    const catalogo = enOfertas
+      ? productos.filter((producto) => producto.precioAnterior)
+      : categoriaActiva !== "todos"
+        ? productos.filter(
+            (producto) => producto.categoriaId === categoriaActiva,
+          )
+        : productos;
 
-    if (categoriaActiva !== "todos") {
-      return productos.filter(
-        (producto) => producto.categoriaId === categoriaActiva,
-      );
-    }
-
-    return productos;
+    // Sin ninguna talla con stock no tiene sentido mostrarlo en la grilla.
+    return catalogo.filter(tieneStock);
   }, [productos, enOfertas, categoriaActiva]);
 
   const tallasDisponibles = useMemo(
@@ -319,10 +331,7 @@ export default function Products() {
     rangosPrecio.find((rango) => rango.id === precio) ?? null;
 
   const filtrosActivos =
-    tallas.length +
-    colores.length +
-    (rangoPrecioActivo ? 1 : 0) +
-    (soloDisponibles ? 1 : 0);
+    tallas.length + colores.length + (rangoPrecioActivo ? 1 : 0);
 
   const productosVisibles = useMemo(() => {
     let lista = base;
@@ -360,10 +369,6 @@ export default function Products() {
       );
     }
 
-    if (soloDisponibles) {
-      lista = lista.filter((producto) => (producto.stock ?? 0) > 0);
-    }
-
     if (orden === "precio-asc") {
       lista = [...lista].sort((a, b) => a.precio - b.precio);
     } else if (orden === "precio-desc") {
@@ -371,7 +376,7 @@ export default function Products() {
     }
 
     return lista;
-  }, [base, tallas, colores, rangoPrecioActivo, soloDisponibles, orden]);
+  }, [base, tallas, colores, rangoPrecioActivo, orden]);
 
   let titulo = "Nuestra colección";
   let subtitulo = "Encuentra tu estilo, celebra tu esencia.";
@@ -531,19 +536,6 @@ export default function Products() {
                     ))}
                   </Grupo>
                 )}
-
-                <Grupo titulo="Disponibilidad">
-                  <Casilla
-                    activo={soloDisponibles}
-                    onClick={() =>
-                      actualizarParametros({
-                        disponible: soloDisponibles ? null : "1",
-                      })
-                    }
-                  >
-                    Solo disponibles
-                  </Casilla>
-                </Grupo>
 
                 {filtrosActivos > 0 && (
                   <button
