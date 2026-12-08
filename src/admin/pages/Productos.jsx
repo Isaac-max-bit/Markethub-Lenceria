@@ -65,6 +65,10 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
     descripcion: producto?.descripcion ?? "",
     tipo_id: producto?.tipo_id ? String(producto.tipo_id) : "",
     precio: producto?.precio !== undefined ? String(producto.precio) : "",
+    costo:
+      producto?.costo !== null && producto?.costo !== undefined
+        ? String(producto.costo)
+        : "",
     precio_anterior:
       producto?.precio_anterior !== null &&
       producto?.precio_anterior !== undefined
@@ -82,8 +86,16 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
   const [error, setError] = useState("");
 
   const precioNum = form.precio.trim() === "" ? NaN : Number(form.precio);
+  const costoNum = form.costo.trim() === "" ? NaN : Number(form.costo);
   const anteriorNum =
     form.precio_anterior.trim() === "" ? NaN : Number(form.precio_anterior);
+  const margenPorcentaje =
+    Number.isFinite(precioNum) &&
+    precioNum > 0 &&
+    Number.isFinite(costoNum) &&
+    costoNum >= 0
+      ? Math.round(((precioNum - costoNum) / precioNum) * 100)
+      : null;
   const descuentoPorcentaje =
     Number.isFinite(precioNum) &&
     Number.isFinite(anteriorNum) &&
@@ -124,6 +136,13 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
       return;
     }
 
+    const costoTexto = form.costo.trim();
+    const costo = costoTexto === "" ? null : Number(costoTexto);
+    if (costo !== null && (!Number.isFinite(costo) || costo < 0)) {
+      setError("El costo debe ser un número mayor o igual a cero.");
+      return;
+    }
+
     const stock = Number(form.stock);
     if (!tieneVariantes && (!Number.isInteger(stock) || stock < 0)) {
       setError("El stock debe ser un número entero mayor o igual a cero.");
@@ -154,6 +173,7 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
       descripcion: form.descripcion.trim() || null,
       precio,
       precio_anterior: precioAnterior,
+      costo,
       tipo_id: Number(form.tipo_id),
     };
 
@@ -276,6 +296,35 @@ function FormularioProducto({ producto, categorias, onCerrar, onGuardado }) {
           </div>
 
           <div>
+            <Etiqueta htmlFor="producto-costo">Costo</Etiqueta>
+            <input
+              id="producto-costo"
+              type="number"
+              min="0"
+              step="1"
+              value={form.costo}
+              onChange={cambiar("costo")}
+              placeholder="25000"
+              className={campoBase}
+            />
+            <p className="mt-1.5 text-[13px] text-muted">
+              Costo interno; no se muestra en la tienda.
+            </p>
+            {margenPorcentaje !== null && (
+              <p className="mt-1 text-[13px] text-ink">
+                Margen:{" "}
+                <span
+                  className={
+                    margenPorcentaje < 0 ? "text-accent" : "font-medium"
+                  }
+                >
+                  {margenPorcentaje}%
+                </span>
+              </p>
+            )}
+          </div>
+
+          <div className="sm:col-span-2">
             <span className="mb-1.5 block text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
               Descuento
             </span>
@@ -764,12 +813,13 @@ export default function Productos() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
                   <th className="px-5 py-3 font-medium">Producto</th>
                   <th className="px-4 py-3 font-medium">Categoría</th>
                   <th className="px-4 py-3 font-medium">Precio</th>
+                  <th className="px-4 py-3 font-medium">Costo</th>
                   <th className="px-4 py-3 font-medium">Stock</th>
                   <th className="px-5 py-3 text-right font-medium">Acciones</th>
                 </tr>
@@ -826,6 +876,17 @@ export default function Productos() {
                             {formatoPrecio.format(
                               Number(producto.precio_anterior),
                             )}
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3">
+                        {producto.costo === null ||
+                        producto.costo === undefined ? (
+                          <span className="text-muted">—</span>
+                        ) : (
+                          <span className="block font-medium text-ink">
+                            {formatoPrecio.format(Number(producto.costo) || 0)}
                           </span>
                         )}
                       </td>
