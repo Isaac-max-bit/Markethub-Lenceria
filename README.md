@@ -85,6 +85,17 @@ npm run preview
 
 La aplicación de desarrollo queda disponible en `http://localhost:5173`.
 
+## Docker
+
+El `Dockerfile` compila la aplicación y la sirve con nginx:
+
+```bash
+docker build --build-arg VITE_API_URL=https://api.tudominio.com -t markethub-frontend .
+docker run --rm -p 8080:80 markethub-frontend
+```
+
+`VITE_API_URL` se incrusta en el build, así que debe apuntar a la URL pública del backend. nginx sirve `index.html` en cualquier ruta para que funcionen las rutas de React Router, y añade caché larga a los archivos con hash.
+
 ## Scripts
 
 | Comando | Descripción |
@@ -161,6 +172,8 @@ El acceso al panel requiere sesión con rol `admin` o `vendedor`, según la ruta
 3. Publica la carpeta `dist/` en el hosting estático.
 4. Configura el hosting para servir `index.html` en las rutas de React Router (SPA fallback).
 5. Asegúrate de que el backend permita el dominio del frontend en CORS.
+
+También puedes publicar la imagen Docker descrita arriba, que ya incluye la compilación y el servidor nginx.
 
 El streaming del asistente usa SSE. Si el hosting o proxy del backend almacena respuestas en búfer, el texto podría aparecer de golpe; el backend ya envía las cabeceras necesarias para evitarlo.
 
