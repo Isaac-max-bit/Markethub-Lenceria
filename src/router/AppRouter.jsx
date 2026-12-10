@@ -21,6 +21,7 @@ import ProductDetail from "../pages/ProductDetail";
 import Cart from "../pages/Cart";
 import Payment from "../pages/Payment";
 import Search from "../pages/Search";
+import MasVendidos from "../pages/MasVendidos";
 import SizeGuide from "../pages/SizeGuide";
 import Shipping from "../pages/Shipping";
 import Returns from "../pages/Returns";
@@ -63,6 +64,7 @@ export default function AppRouter() {
           <Route path="/home" element={<Home />} />
           <Route path="/productos" element={<Products />} />
           <Route path="/productos/:id" element={<ProductDetail />} />
+          <Route path="/mas-vendidos" element={<MasVendidos />} />
           <Route path="/carrito" element={<Cart />} />
 
           {/* El pago exige cuenta: sin sesión redirige al registro. */}

@@ -8,6 +8,9 @@ import Aviso from "../components/Aviso";
 const campoBase = 
 "h-11 w-full border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent";
 
+const campoTexto =
+"min-h-28 w-full border border-border bg-page px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent";
+
 const etiquetaCampo = 
 "mb-1.5 block text-[13px] font-medium uppercase tracking-[0.14em] text-muted";
 
@@ -21,6 +24,7 @@ const VACIO = {
   envio_gratis_desde: "0",
   umbral_stock_bajo: "5",
   aviso_tienda: "",
+  tono_marca: "",
 };
 
 function Campo({ id, etiqueta, ayuda, ...resto }) {
@@ -204,6 +208,34 @@ export default function Configuracion() {
                 value={valores.umbral_stock_bajo}
                 onChange={cambiar("umbral_stock_bajo")}
               />
+            </div>
+          </article>
+
+          <article className="rounded-lg border border-border bg-card p-6">
+            <h2 className="font-display text-lg font-semibold text-ink">
+              Asistente de negocios
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Cómo quieres que suene el contenido que escribe para redes y
+              WhatsApp.
+            </p>
+            <div className="mt-4">
+              <label htmlFor="cfg-tono" className={etiquetaCampo}>
+                Guía de tono de marca
+              </label>
+              <textarea
+                id="cfg-tono"
+                className={campoTexto}
+                value={valores.tono_marca}
+                onChange={cambiar("tono_marca")}
+                maxLength={600}
+                rows={4}
+                placeholder="Ejemplo: cercano y femenino, sin exageraciones, tuteando a la clienta."
+              />
+              <p className="mt-1.5 text-xs text-muted">
+                Se usa al escribir descripciones y publicaciones. Máximo 600
+                caracteres.
+              </p>
             </div>
           </article>
 

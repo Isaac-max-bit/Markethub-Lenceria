@@ -52,6 +52,10 @@ export const buscarClientes = (nombre = "") => {
     : obtenerClientes();
 };
 
+// Crea una cuenta con rol vendedor. Solo administradores.
+export const crearVendedor = (datos) =>
+  api("/usuarios/vendedor", { method: "POST", body: datos });
+
 // ============ PERFIL ============
 export const obtenerPerfilAdmin = (opciones) => api("/usuarios/perfil", opciones);
 

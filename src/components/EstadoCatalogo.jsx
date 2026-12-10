@@ -5,6 +5,7 @@ export default function EstadoCatalogo({
   cargando,
   error,
   vacio,
+  mensajeCargando = "Cargando productos…",
   mensajeVacio = "Todavía no hay productos disponibles.",
   onReintentar,
   children,
@@ -12,7 +13,7 @@ export default function EstadoCatalogo({
   if (cargando) {
     return (
       <p className="py-12 text-center text-sm text-mauve" role="status">
-        Cargando productos…
+        {mensajeCargando}
       </p>
     );
   }

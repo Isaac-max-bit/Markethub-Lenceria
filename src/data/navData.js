@@ -1,5 +1,6 @@
 export const mainLinks = [
   { id: 1, label: "Ofertas", to: "/ofertas", highlight: true },
+  { id: 2, label: "Más vendidos", to: "/mas-vendidos" },
   { id: 3, label: "Conjunto", to: "/productos?categoria=conjuntos" },
   { id: 4, label: "Brasier", to: "/productos?categoria=brasieres" },
   { id: 5, label: "Pantie", to: "/productos?categoria=panties" },

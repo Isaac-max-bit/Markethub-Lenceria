@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart } from "lucide-react";
-import { useFavorito } from "../hooks/useFavoritos";
 import { useAparecer } from "../hooks/useAparecer";
 
 const formatPrice = (value) =>
@@ -17,7 +15,6 @@ export default function CatalogoCard({ product, indice: posicionGrilla = 0 }) {
   const [ref, visible] = useAparecer();
   const [sinImagen, setSinImagen] = useState(false);
   const [segundaRota, setSegundaRota] = useState(false);
-  const [favorito, alternarFavorito] = useFavorito(product.id);
 
   const imagenes = (
     product.images?.length ? product.images : [product.image]
@@ -86,25 +83,6 @@ export default function CatalogoCard({ product, indice: posicionGrilla = 0 }) {
             -{descuento}%
           </span>
         )}
-
-        <button
-          type="button"
-          onClick={alternarFavorito}
-          aria-pressed={favorito}
-          aria-label={
-            favorito
-              ? `Quitar ${product.name} de favoritos`
-              : `Guardar ${product.name} en favoritos`
-          }
-          className="absolute bottom-3 left-3 flex h-9 w-9 items-center justify-center rounded-full text-plum transition-colors hover:bg-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-wine"
-        >
-          <Heart
-            size={22}
-            strokeWidth={1.6}
-            aria-hidden="true"
-            className={favorito ? "corazon-pop fill-dusty-rose text-dusty-rose" : ""}
-          />
-        </button>
       </div>
 
       <Link to={`/productos/${product.id}`} className="mt-3 block">

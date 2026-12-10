@@ -19,19 +19,19 @@ import BrandLogo from "./BrandLogo";
 const ICON_STROKE = 1.1;
 
 const iconButton =
-  "relative flex h-10 w-10 items-center justify-center text-plum/85 transition-colors hover:text-wine";
+  "relative flex h-11 w-11 items-center justify-center text-plum/70 transition-colors hover:text-wine";
 
 const desktopLinkClass = (isActive, highlight) =>
   [
-    "relative text-[12px] uppercase leading-none tracking-[0.16em] transition-colors after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-center after:bg-champagne after:transition-transform after:duration-300 hover:after:scale-x-100",
-    highlight ? "text-dusty-rose" : "text-plum/85 hover:text-wine",
+    "relative whitespace-nowrap text-[12px] font-medium uppercase leading-none tracking-[0.16em] transition-colors after:absolute after:inset-x-0 after:-bottom-2.5 after:h-px after:origin-center after:bg-champagne after:transition-transform after:duration-300 hover:after:scale-x-100",
+    highlight ? "text-dusty-rose" : "text-plum hover:text-wine",
     isActive ? "after:scale-x-100" : "after:scale-x-0",
   ].join(" ");
 
 const mobileLinkClass = (isActive, highlight) =>
   [
-    "flex items-center border-b border-border/60 py-4 text-[12px] uppercase tracking-[0.18em] transition-colors",
-    highlight ? "text-dusty-rose" : "text-plum/85",
+    "flex items-center border-b border-border/60 py-4 text-[12px] font-medium uppercase tracking-[0.18em] transition-colors",
+    highlight ? "text-dusty-rose" : "text-plum",
     isActive ? "text-wine" : "",
   ].join(" ");
 
@@ -140,7 +140,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-[#FDF3F1]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-champagne/30 bg-[#fffaf7]/85 shadow-[0_20px_50px_-42px_rgba(62,26,38,0.65)] backdrop-blur-xl">
         <div className="mx-auto grid h-14 max-w-[1536px] grid-cols-[1fr_auto_1fr] items-center gap-x-8 px-4 xl:h-16 xl:px-8">
           <div className="flex items-center">
             <button
@@ -155,7 +155,7 @@ export default function Navbar() {
             </button>
 
             <nav aria-label="Principal" className="hidden xl:block">
-              <ul className="flex h-full items-center gap-7">
+              <ul className="flex h-full items-center gap-4">
                 {mainLinks.map((link) => {
                   const active = isLinkActive(link.to, pathname, search);
 
@@ -192,7 +192,7 @@ export default function Navbar() {
                   </button>
 
                   {moreOpen && (
-                    <ul className="absolute left-0 top-full min-w-44 border border-border/70 bg-white py-2 shadow-[0_24px_48px_-28px_rgba(62,26,38,0.45)]">
+                    <ul className="absolute left-0 top-full min-w-44 border border-champagne/30 bg-[#fffaf7] py-2 shadow-[0_28px_55px_-30px_rgba(62,26,38,0.5)]">
                       {moreLinks.map((link) => {
                         const active = isLinkActive(link.to, pathname, search);
 
@@ -201,7 +201,7 @@ export default function Navbar() {
                             <Link
                               to={link.to}
                               aria-current={active ? "page" : undefined}
-                              className={`block px-5 py-2.5 text-[12px] uppercase tracking-[0.14em] text-plum/85 transition-colors hover:bg-silk/30 hover:text-wine ${
+                              className={`block px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-plum/90 transition-colors hover:bg-silk/25 hover:text-wine ${
                                 active ? "text-wine" : ""
                               }`}
                             >
@@ -278,7 +278,7 @@ export default function Navbar() {
               <ShoppingBag size={18} strokeWidth={ICON_STROKE} />
 
               {cartCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-wine px-1 text-[13px] font-medium leading-none text-white ring-2 ring-[#FDF3F1]">
+                <span className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-wine px-1 text-[13px] font-medium leading-none text-white ring-2 ring-[#fffaf7]">
                   {cartCount}
                 </span>
               )}
@@ -287,7 +287,7 @@ export default function Navbar() {
         </div>
 
         {searchOpen && (
-          <div className="absolute inset-x-0 top-full border-b border-border/70 bg-[#FDF3F1]/97 px-4 py-5 shadow-[0_24px_48px_-30px_rgba(62,26,38,0.4)] backdrop-blur-md xl:px-8">
+          <div className="absolute inset-x-0 top-full border-b border-champagne/30 bg-[#fffaf7]/97 px-4 py-5 shadow-[0_24px_48px_-30px_rgba(62,26,38,0.4)] backdrop-blur-xl xl:px-8">
             <form
               role="search"
               onSubmit={handleSearch}
@@ -337,11 +337,11 @@ export default function Navbar() {
         role="dialog"
         aria-modal="true"
         aria-label="Menú"
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-border/70 bg-[#FDF3F1] shadow-[24px_0_48px_-32px_rgba(62,26,38,0.5)] transition-[transform,visibility] duration-300 xl:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-champagne/30 bg-[#fffaf7] shadow-[24px_0_48px_-32px_rgba(62,26,38,0.5)] transition-[transform,visibility] duration-300 xl:hidden ${
           menuOpen ? "translate-x-0" : "invisible -translate-x-full"
         }`}
       >
-        <div className="flex h-14 items-center justify-between border-b border-border/70 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-champagne/30 px-5">
           <Link
             to="/home"
             onClick={irAlInicio}
@@ -399,7 +399,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   to="/login"
-                  className="flex items-center border-b border-border/60 py-4 text-[12px] uppercase tracking-[0.18em] text-plum/85"
+                  className="flex items-center border-b border-border/60 py-4 text-[12px] font-medium uppercase tracking-[0.18em] text-plum"
                 >
                   Mi cuenta
                 </Link>

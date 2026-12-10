@@ -65,6 +65,16 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
               </picture>
+
+              {/* Overlay suave: unifica las fotos y da más contraste al texto. */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-plum/40 via-plum/5 to-plum/10"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 shadow-[inset_0_0_140px_rgba(62,26,38,0.28)]"
+              />
             </Link>
           </li>
         ))}

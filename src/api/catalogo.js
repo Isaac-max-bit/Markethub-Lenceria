@@ -176,6 +176,7 @@ export const aProducto = (fila) => {
     precioAnterior:
       precioAnterior && precioAnterior > precio ? precioAnterior : undefined,
     stock: aNumero(fila.stock) ?? 0,
+    unidadesVendidas: aNumero(fila.unidades_vendidas) ?? 0,
     color: fila.color || colores[0] || inferirColor(fila),
     colores,
     tallas,
@@ -210,6 +211,13 @@ export const aTarjeta = (producto) => ({
 
 export async function listarProductos({ signal } = {}) {
   const filas = await api("/productos", { signal });
+  return Array.isArray(filas) ? filas.map(aProducto) : [];
+}
+
+export async function listarMasVendidos({ limite = 12, signal } = {}) {
+  const filas = await api(`/productos/mas-vendidos?limite=${limite}`, {
+    signal,
+  });
   return Array.isArray(filas) ? filas.map(aProducto) : [];
 }
 

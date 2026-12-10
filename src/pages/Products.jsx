@@ -344,7 +344,7 @@ export default function Products() {
 
   return (
     <div className="min-h-screen bg-white font-body text-plum">
-      <section className="mx-auto max-w-[1380px] px-4 pb-20 pt-6 md:px-10 xl:px-16">
+      <section className="mx-auto max-w-[1240px] px-6 pb-20 pt-6">
         <h1 className="sr-only">{titulo}</h1>
 
         {/* Migas de pan + orden + filtros */}

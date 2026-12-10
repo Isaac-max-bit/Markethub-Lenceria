@@ -87,7 +87,7 @@ export default function ProductDetail() {
 
   if (cargando && productos.length === 0) {
     return (
-      <div className="mx-auto max-w-6xl px-6 py-20 text-center text-sm text-mauve">
+      <div className="mx-auto max-w-[1240px] px-6 py-20 text-center text-sm text-mauve">
         Cargando producto…
       </div>
     );
@@ -209,7 +209,7 @@ export default function ProductDetail() {
 
   return (
     <div className="bg-white font-body text-plum">
-      <div className="mx-auto max-w-6xl px-4 pt-6">
+      <div className="mx-auto max-w-[1240px] px-4 pt-6">
         <nav aria-label="Ruta de navegación" className="text-xs text-mauve">
           <Link to="/productos" className="hover:text-wine">
             Productos
@@ -224,7 +224,7 @@ export default function ProductDetail() {
         </nav>
       </div>
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-8 pt-4 lg:grid-cols-[1.75fr_1fr] lg:gap-12 lg:pb-12 lg:pt-6">
+      <section className="mx-auto grid max-w-[1240px] gap-10 px-4 pb-8 pt-4 lg:grid-cols-[1.75fr_1fr] lg:gap-12 lg:pb-12 lg:pt-6">
         <div className="lg:sticky lg:top-8 lg:self-start">
           <div className="relative">
             {imagenesVisibles.length === 0 ? (
@@ -532,7 +532,7 @@ export default function ProductDetail() {
 
       {relacionados.length > 0 && (
         <section className="bg-silk/30">
-          <div className="mx-auto max-w-6xl px-6 py-16">
+          <div className="mx-auto max-w-[1240px] px-6 py-16">
             <h2 className="text-center font-heading text-3xl italic text-wine">
               También te puede gustar
             </h2>

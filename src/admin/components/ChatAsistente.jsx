@@ -3,6 +3,7 @@ import { AlertCircle, Bot, Check, Copy, ExternalLink, Send, X } from "lucide-rea
 import { APIError } from "../../api/client";
 import {
   consultarAsistente,
+  consultarAsistenteStream,
   obtenerCuotaAsistente,
   responderCompetidor,
 } from "../../api/asistente";
@@ -11,33 +12,33 @@ import {
 const ACCESOS = [
   {
     modo: "mercado",
-    texto: "Analizar mi mercado",
+    texto: "Cómo va el mercado",
     mensaje:
-      "Analiza las tendencias del mercado de lencería en Colombia y compáralas con mi catálogo.",
+      "¿Cómo está el mercado de lencería en Colombia y qué significa para mi tienda?",
   },
   {
     modo: "competencia",
-    texto: "Investigar competidores",
+    texto: "Mis competidores",
     mensaje:
-      "Identifica de 3 a 5 competidores en Colombia, cada uno con su enlace.",
+      "¿Quiénes son mis principales competidores en Colombia y en qué me parezco o me diferencio de ellos?",
   },
   {
     modo: "estrategia",
-    texto: "Recomendar estrategias",
+    texto: "Ideas para vender más",
     mensaje:
-      "Recomienda estrategias para aumentar mis ventas, basadas en mis datos y en el mercado.",
+      "¿Qué puedo hacer para vender más? Dame ideas según mis ventas y lo que pasa en el mercado.",
   },
   {
     modo: "inventario",
-    texto: "Analizar inventario",
+    texto: "Qué pedir y qué no se vende",
     mensaje:
-      "Analiza mi inventario: productos de baja rotación y variantes que conviene reabastecer.",
+      "¿Qué productos debería volver a pedir pronto y cuáles llevan tiempo sin venderse?",
   },
   {
     modo: "contenido",
-    texto: "Generar contenido",
+    texto: "Escribir una publicación",
     mensaje:
-      "Genera una descripción de producto y una publicación para redes sociales.",
+      "Ayúdame a escribir una publicación para redes sociales de uno de mis productos.",
   },
 ];
 
@@ -47,10 +48,31 @@ const fechaConsulta = new Intl.DateTimeFormat("es-CO", {
   timeZone: "America/Bogota",
 });
 
+const fechaCorta = new Intl.DateTimeFormat("es-CO", {
+  dateStyle: "medium",
+  timeZone: "America/Bogota",
+});
+
 const formatearFecha = (valor) => {
   if (!valor) return "";
   const fecha = new Date(valor);
   return Number.isNaN(fecha.getTime()) ? "" : fechaConsulta.format(fecha);
+};
+
+const formatearFechaCorta = (valor) => {
+  if (!valor) return "";
+
+  // Las fechas sin hora ("2026-12-01") son días de calendario, no instantes
+  // UTC. Se anclan al mediodía para que Bogotá no las muestre un día antes.
+  const texto = String(valor);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
+    const [anio, mes, dia] = texto.split("-").map(Number);
+    const fecha = new Date(Date.UTC(anio, mes - 1, dia, 12));
+    return Number.isNaN(fecha.getTime()) ? "" : fechaCorta.format(fecha);
+  }
+
+  const fecha = new Date(valor);
+  return Number.isNaN(fecha.getTime()) ? "" : fechaCorta.format(fecha);
 };
 
 // Solo se muestran enlaces http(s); nunca javascript: ni datos incrustados.
@@ -66,6 +88,7 @@ const mensajeDeError = (error) => {
       return {
         tipo: "limite",
         texto:
+          error.datos?.mensaje ||
           "Llegaste al límite de consultas por ahora. Espera un momento antes de volver a intentar, o revisa la cuota del día.",
       };
     }
@@ -80,6 +103,7 @@ const mensajeDeError = (error) => {
       return {
         tipo: "general",
         texto:
+          error.datos?.mensaje ||
           "El modelo no está disponible en este momento. Intenta de nuevo en unos minutos.",
       };
     }
@@ -96,11 +120,12 @@ const mensajeDeError = (error) => {
 // Negritas, enlaces en markdown y URLs sueltas.
 function inline(texto) {
   const partes = String(texto).split(
-    /(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)<>]+)/g,
+    /(\*\*[^*]+\*\*|\*[^*\n]+\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)<>]+)/g,
   );
 
   return partes.map((parte, indice) => {
-    const negrita = parte.match(/^\*\*([^*]+)\*\*$/);
+    const negrita =
+      parte.match(/^\*\*([^*]+)\*\*$/) || parte.match(/^\*([^*\n]+)\*$/);
     if (negrita) {
       return (
         <strong key={indice} className="font-semibold">
@@ -281,6 +306,8 @@ export default function ChatAsistente() {
   const [cuota, setCuota] = useState(null);
   const [copiadoId, setCopiadoId] = useState(null);
   const [accionEnCurso, setAccionEnCurso] = useState(null);
+  const [borrador, setBorrador] = useState(null);
+  const parcialRef = useRef("");
   const finRef = useRef(null);
 
   // La cuota es informativa: si falla, el chat sigue funcionando.
@@ -305,7 +332,16 @@ export default function ChatAsistente() {
     finRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [mensajes.length, enviando]);
 
-  const sinCuota = cuota !== null && Number(cuota.restantes) <= 0;
+  useEffect(() => {
+    if (borrador?.texto) {
+      finRef.current?.scrollIntoView({ behavior: "auto", block: "nearest" });
+    }
+  }, [borrador?.texto]);
+
+  const sinCuota =
+    cuota !== null &&
+    cuota.restantes != null &&
+    Number(cuota.restantes) <= 0;
 
   const enviar = async (modo, textoEnviado) => {
     const mensaje = textoEnviado.trim();
@@ -324,9 +360,52 @@ export default function ChatAsistente() {
     setEntrada("");
     setEnviando(true);
     setError(null);
+    setBorrador({ texto: "", estado: "Consultando datos y redactando…" });
+    parcialRef.current = "";
 
     try {
-      const datos = await consultarAsistente({ modo, mensaje, historial });
+      let datos;
+
+      try {
+        datos = await consultarAsistenteStream({
+          modo,
+          mensaje,
+          historial,
+          onDelta: (texto) => {
+            parcialRef.current += texto;
+            setBorrador((actual) => ({
+              texto: (actual?.texto ?? "") + texto,
+              estado: "",
+            }));
+          },
+          onReset: () => {
+            parcialRef.current = "";
+            setBorrador((actual) => ({
+              texto: "",
+              estado: actual?.estado ?? "Consultando datos…",
+            }));
+          },
+          onEstado: (estado) =>
+            setBorrador((actual) => ({
+              texto: actual?.texto ?? "",
+              estado:
+                estado?.estado === "herramientas"
+                  ? "Consultando datos de tu tienda…"
+                  : (actual?.estado ?? "Consultando datos…"),
+            })),
+        });
+      } catch (falloStream) {
+        // Compatibilidad: si el backend todavía no tiene /chat/stream, se usa
+        // el chat normal sin perder la pregunta.
+        if (
+          falloStream instanceof APIError &&
+          (falloStream.estado === 404 || falloStream.estado === 405)
+        ) {
+          datos = await consultarAsistente({ modo, mensaje, historial });
+        } else {
+          throw falloStream;
+        }
+      }
 
       setMensajes((actuales) => [
         ...actuales,
@@ -342,9 +421,28 @@ export default function ChatAsistente() {
           ).map((competidor) => ({ ...competidor, estado: "pendiente" })),
         },
       ]);
+      setBorrador(null);
+      parcialRef.current = "";
 
       if (datos?.cuota) setCuota(datos.cuota);
     } catch (fallo) {
+      const parcial = parcialRef.current.trim();
+
+      // Si el corte ocurrió después de mostrar texto, se conserva lo recibido.
+      if (parcial) {
+        setMensajes((actuales) => [
+          ...actuales,
+          {
+            id: nuevoId(),
+            rol: "asistente",
+            texto: parcial,
+            fuentes: [],
+            consultadoEn: null,
+            competidores: [],
+          },
+        ]);
+      }
+
       setError(mensajeDeError(fallo));
 
       // Tras un 429 se refresca la cuota para mostrar el límite real.
@@ -354,6 +452,8 @@ export default function ChatAsistente() {
           .catch(() => {});
       }
     } finally {
+      setBorrador(null);
+      parcialRef.current = "";
       setEnviando(false);
     }
   };
@@ -409,7 +509,7 @@ export default function ChatAsistente() {
 
   const onSubmit = (evento) => {
     evento.preventDefault();
-    enviar("estrategia", entrada);
+    enviar("general", entrada);
   };
 
   return (
@@ -421,10 +521,12 @@ export default function ChatAsistente() {
         <div className="flex items-center gap-2.5">
           <Bot size={20} strokeWidth={1.7} className="text-dusty-rose" aria-hidden="true" />
           <h2 id="titulo-asistente" className="font-display text-lg font-semibold text-ink">
-            Asistente de negocio
+            Asistente de negocios
           </h2>
         </div>
-        {cuota && Number.isFinite(Number(cuota.restantes)) && (
+        {cuota &&
+          cuota.restantes != null &&
+          Number.isFinite(Number(cuota.restantes)) && (
           <span className="text-[13px] text-muted">
             Consultas restantes hoy: {cuota.restantes}
             {cuota.limite ? ` de ${cuota.limite}` : ""}
@@ -479,9 +581,21 @@ export default function ChatAsistente() {
         className="max-h-[460px] space-y-4 overflow-y-auto pr-1"
       >
         {mensajes.length === 0 && !enviando && (
-          <p className="text-sm text-muted">
-            Elige un acceso rápido o escribe tu pregunta para empezar.
-          </p>
+          <article className="space-y-3 border-l-2 border-dusty-rose pl-4 text-sm leading-relaxed text-ink">
+            <p>
+              Hola, soy el asistente de negocios de tu tienda. Puedes
+              preguntarme con tus propias palabras, sin necesidad de saber de
+              negocios. Por ejemplo, puedes preguntarme acerca de:
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>Qué conviene volver a pedir y qué productos no se están moviendo.</li>
+              <li>Cómo van tus ventas y cuánto te queda de ganancia.</li>
+              <li>Cómo está el mercado de lencería en Colombia y quiénes son tu competencia.</li>
+              <li>Ideas para vender más: promociones, campañas y productos nuevos.</li>
+              <li>Textos listos para tus redes sociales y para WhatsApp.</li>
+            </ul>
+            <p>Escribe tu pregunta abajo o elige una de las opciones de arriba. ¿Por dónde empezamos?</p>
+          </article>
         )}
 
         {mensajes.map((mensaje) =>
@@ -567,7 +681,7 @@ export default function ChatAsistente() {
 
               {mensaje.fuentes.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-[13px] uppercase tracking-[0.14em] text-muted">Fuentes</p>
+                  <p className="text-[13px] uppercase tracking-[0.14em] text-muted">Dónde lo encontré</p>
                   <ul className="space-y-1 text-[13px]">
                     {mensaje.fuentes.map((fuente, indice) => (
                       <li key={indice}>
@@ -583,6 +697,11 @@ export default function ChatAsistente() {
                         ) : (
                           <span className="text-muted">{fuente.titulo}</span>
                         )}
+                        {formatearFechaCorta(fuente.fecha) && (
+                          <span className="ml-2 text-muted">
+                            · {formatearFechaCorta(fuente.fecha)}
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -590,11 +709,11 @@ export default function ChatAsistente() {
               )}
 
               <footer className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
-                <span>
-                  {mensaje.consultadoEn
-                    ? `Consultado el ${formatearFecha(mensaje.consultadoEn)}`
-                    : "Sin fecha de consulta"}
-                </span>
+                {mensaje.consultadoEn ? (
+                  <span>Consultado el {formatearFecha(mensaje.consultadoEn)}</span>
+                ) : (
+                  <span aria-hidden="true" />
+                )}
                 <button
                   type="button"
                   onClick={() => copiar(mensaje.id, mensaje.texto)}
@@ -615,9 +734,16 @@ export default function ChatAsistente() {
           ),
         )}
 
-        {enviando && (
+        {borrador?.texto && (
+          <article className="space-y-4 border-l-2 border-dusty-rose pl-4">
+            <Formato texto={borrador.texto} />
+            <p className="text-[13px] text-muted">Escribiendo…</p>
+          </article>
+        )}
+
+        {enviando && !borrador?.texto && (
           <p className="animate-pulse text-sm text-muted">
-            Consultando datos y redactando la respuesta…
+            {borrador?.estado || "Consultando datos y redactando la respuesta…"}
           </p>
         )}
         <div ref={finRef} />
@@ -629,7 +755,7 @@ export default function ChatAsistente() {
           value={entrada}
           onChange={(evento) => setEntrada(evento.target.value)}
           disabled={enviando || sinCuota}
-          placeholder="Escribe tu pregunta…"
+          placeholder="Pregúntame lo que quieras sobre tu tienda…"
           aria-label="Pregunta para el asistente"
           maxLength={1000}
           className="h-11 min-w-0 flex-1 border border-border bg-page px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-accent disabled:opacity-60"

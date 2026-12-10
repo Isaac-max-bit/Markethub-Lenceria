@@ -12,6 +12,8 @@ import {
 import { obtenerClientes } from "../../api/admin";
 import { normalizarTexto } from "../../api/catalogo";
 import { cerrarSesion } from "../../api/sesion";
+import Aviso from "../components/Aviso";
+import FormularioVendedor from "../components/FormularioVendedor";
 import { Kpi } from "../components/Tarjetas";
 import Ventana from "../components/Ventana";
 
@@ -142,6 +144,8 @@ export default function Usuarios() {
   const [rol, setRol] = useState("cliente");
   const [visibles, setVisibles] = useState(POR_PAGINA);
   const [seleccionado, setSeleccionado] = useState(null);
+  const [creandoVendedor, setCreandoVendedor] = useState(false);
+  const [aviso, setAviso] = useState(null);
   const [ahora] = useState(() => Date.now());
 
   const cargar = useCallback(
@@ -225,17 +229,47 @@ export default function Usuarios() {
 
   const lista = filtrados.slice(0, visibles);
 
+  const vendedorCreado = (vendedor) => {
+    if (vendedor) {
+      setUsuarios((actuales) => [vendedor, ...actuales]);
+    }
+
+    setRol("vendedor");
+    setVisibles(POR_PAGINA);
+    setCreandoVendedor(false);
+    setAviso({
+      tipo: "ok",
+      texto: `Vendedor ${vendedor?.nombre ?? ""} creado correctamente.`.replace(
+        "  ",
+        " ",
+      ),
+    });
+  };
+
   return (
     <section className="space-y-5">
-      <header>
-        <h1 className="font-display text-[28px] font-semibold text-ink">
-          Usuarios
-        </h1>
-        <p className="mt-1 text-base text-muted">
-          {usuarios.length} usuarios · {resumen.total} clientes ·{" "}
-          {resumen.nuevos} nuevos en los últimos {DIAS_NUEVO} días
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-[28px] font-semibold text-ink">
+            Usuarios
+          </h1>
+          <p className="mt-1 text-base text-muted">
+            {usuarios.length} usuarios · {resumen.total} clientes ·{" "}
+            {resumen.nuevos} nuevos en los últimos {DIAS_NUEVO} días
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setCreandoVendedor(true)}
+          className="inline-flex h-11 items-center gap-2 bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-wine"
+        >
+          <UserPlus size={17} strokeWidth={1.8} aria-hidden="true" />
+          Nuevo vendedor
+        </button>
       </header>
+
+      <Aviso aviso={aviso} onCerrar={() => setAviso(null)} />
 
       {error && (
         <div
@@ -406,6 +440,13 @@ export default function Usuarios() {
         <DetalleCliente
           cliente={seleccionado}
           onCerrar={() => setSeleccionado(null)}
+        />
+      )}
+
+      {creandoVendedor && (
+        <FormularioVendedor
+          onCerrar={() => setCreandoVendedor(false)}
+          onCreado={vendedorCreado}
         />
       )}
     </section>

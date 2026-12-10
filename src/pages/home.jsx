@@ -25,7 +25,7 @@ const ICONOS_SERVICIO = {
 function Section({ title, subtitle, children, className = "" }) {
   return (
     <section className={className}>
-      <div className="mx-auto max-w-6xl px-6 py-24">
+      <div className="mx-auto max-w-[1240px] px-6 py-24">
         <Aparecer>
           <SectionTitle subtitle={subtitle}>{title}</SectionTitle>
         </Aparecer>
@@ -55,7 +55,7 @@ export default function Home() {
 
       {/* Cuadrícula editorial de categorías */}
       <section className="border-y border-border/60 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-24">
+        <div className="mx-auto max-w-[1240px] px-6 py-24">
           <Aparecer className="mb-10 md:mb-12">
             <h2 className="font-heading text-3xl italic leading-none text-plum md:text-5xl">
               Comprar por categoría
@@ -130,7 +130,7 @@ export default function Home() {
 
       {/* Más vendidos: mismo ritmo editorial que la cuadrícula de categorías */}
       <section className="border-b border-border/60 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-24">
+        <div className="mx-auto max-w-[1240px] px-6 py-24">
           <Aparecer className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 md:mb-12">
             <div>
               <h2 className="font-heading text-3xl italic leading-none text-plum md:text-5xl">
@@ -180,7 +180,7 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-plum/85 via-plum/45 to-plum/5 md:from-plum/80 md:via-plum/25 md:to-transparent" />
         <div className="absolute inset-0 flex items-center">
-          <div className="mx-auto w-full max-w-6xl px-6">
+          <div className="mx-auto w-full max-w-[1240px] px-6">
             <Aparecer className="max-w-sm text-white md:max-w-md">
               <h2 className="font-heading text-[2.1rem] italic leading-[1.12] md:text-6xl">
                 {editorialBanner.title}
@@ -217,30 +217,28 @@ export default function Home() {
 
       {/* Servicios: íconos de línea fina y títulos serif con subrayado */}
       <section className="border-y border-border/60 bg-cream">
-        <ul className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-border/70 px-6 md:grid-cols-3 md:divide-x md:divide-y-0">
-          {benefits.map((benefit, index) => {
+        <ul className="mx-auto grid max-w-[1240px] grid-cols-1 divide-y divide-border/70 px-6 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {benefits.map((benefit) => {
             const Icono = ICONOS_SERVICIO[benefit.icon] ?? Truck;
 
             return (
-              <Aparecer
-                as="li"
+              <li
                 key={benefit.id}
-                retraso={index * 120}
-                className="flex flex-col items-center px-6 py-8 text-center md:py-9"
+                className="flex flex-col items-center px-6 py-10 text-center md:py-12"
               >
                 <Icono
-                  size={32}
-                  strokeWidth={1}
+                  size={34}
+                  strokeWidth={1.4}
                   aria-hidden="true"
-                  className="text-plum"
+                  className="text-wine"
                 />
-                <h3 className="mt-4 inline-block border-b border-plum/25 pb-1 font-heading text-[18px] leading-none text-plum md:text-[20px]">
+                <h3 className="mt-4 inline-block border-b border-plum/30 pb-1.5 font-heading text-[21px] leading-none text-plum md:text-[24px]">
                   {benefit.title}
                 </h3>
-                <p className="mt-2 font-heading text-[13px] italic leading-relaxed text-mauve md:text-[13px]">
+                <p className="mt-3 font-body text-[14px] leading-relaxed text-plum/80 md:text-[15px]">
                   {benefit.text}
                 </p>
-              </Aparecer>
+              </li>
             );
           })}
         </ul>

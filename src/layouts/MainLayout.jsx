@@ -89,11 +89,11 @@ export default function MainLayout() {
         onMouseLeave={() => setEncima(false)}
         onFocus={() => setEncima(true)}
         onBlur={() => setEncima(false)}
-        className="relative flex h-8 items-center justify-center overflow-hidden bg-[#d98a9b] px-4"
+        className="relative flex h-9 items-center justify-center overflow-hidden bg-dusty-rose px-4"
       >
         <p
           key={mensaje}
-          className="anuncio-entrar font-body text-center text-[12px] font-bold uppercase leading-none tracking-[0.18em] text-plum md:text-[13px] md:tracking-[0.24em]"
+          className="anuncio-entrar font-body text-center text-[10px] font-medium uppercase leading-none tracking-[0.26em] text-[#fdf2ee] md:text-[11px] md:tracking-[0.32em]"
         >
           {mensaje}
         </p>
