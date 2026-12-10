@@ -91,14 +91,6 @@ const claveLocal = (fecha) =>
 
 const PALETA = ["#a94f63", "#c6a27c", "#8a5a6b", "#5b2333", "#e9a9a6"];
 
-// Los cuatro estados de la tabla EstadoPedido, en orden de operación.
-const ESTADOS = [
-  { clave: "PENDIENTE", etiqueta: "pendiente", color: "#c6a27c" },
-  { clave: "EN CAMINO", etiqueta: "en camino", color: "#a94f63" },
-  { clave: "ENTREGADO", etiqueta: "entregado", color: "#8a5a6b" },
-  { clave: "CANCELADO", etiqueta: "cancelado", color: "#5b2333" },
-];
-
 const BADGES = {
   pendiente: "bg-champagne/35 text-ink",
   "en camino": "bg-act text-ink",
@@ -346,26 +338,6 @@ export default function Dashboard() {
         agotado: Boolean(variante.agotado),
       })),
     [datos],
-  );
-
-  const pedidosPorEstado = useMemo(
-    () =>
-      ESTADOS.map(({ clave, etiqueta, color }) => {
-        const fila = (datos?.estados ?? []).find(
-          (registro) => registro.estado === clave,
-        );
-        const cantidad = Number(fila?.pedidos) || 0;
-
-        return {
-          estado: etiqueta,
-          cantidad,
-          porcentaje:
-            totalPedidos > 0 ? Math.round((cantidad / totalPedidos) * 100) : 0,
-          total: dinero(fila?.ingresos ?? 0),
-          color,
-        };
-      }),
-    [datos, totalPedidos],
   );
 
   const serie = SERIES[metricaActiva];
@@ -619,40 +591,6 @@ export default function Dashboard() {
           </Panel>
         </div>
       </div>
-
-      <Panel titulo="Pedidos por estado" detalle="Historial completo">
-        <div className="mt-4 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-          {pedidosPorEstado.map((fila) => (
-            <article
-              key={fila.estado}
-              className="rounded-lg border border-border bg-page p-4"
-            >
-              <header className="flex justify-between text-[13px] uppercase tracking-[0.14em] text-muted">
-                <span>{fila.estado}</span>
-                <span>{fila.porcentaje}%</span>
-              </header>
-              <p className="mt-2.5 font-display text-[26px] font-semibold leading-none text-ink">
-                {fila.cantidad}
-              </p>
-              {esAdmin && (
-                <p className="mt-1 text-[13px] text-muted">{fila.total}</p>
-              )}
-              <div className="mt-3 h-1 bg-card">
-                <div
-                  className="h-full"
-                  style={{
-                    width:
-                      fila.porcentaje > 0
-                        ? `${Math.max(fila.porcentaje, 4)}%`
-                        : 0,
-                    backgroundColor: fila.color,
-                  }}
-                />
-              </div>
-            </article>
-          ))}
-        </div>
-      </Panel>
     </section>
   );
 }
