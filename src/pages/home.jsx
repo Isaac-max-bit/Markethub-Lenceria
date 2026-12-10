@@ -207,7 +207,7 @@ export default function Home() {
           mensajeVacio="Por ahora no hay productos en descuento."
           onReintentar={recargar}
         >
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
             {discounted.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

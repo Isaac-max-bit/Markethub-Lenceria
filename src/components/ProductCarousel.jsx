@@ -29,7 +29,7 @@ export default function ProductCarousel({ products, label }) {
           <ProductCard
             key={product.id}
             product={product}
-            className="w-[62%] shrink-0 snap-start sm:w-[42%] md:w-[calc((100%-4.5rem)/4)]"
+            className="w-[78%] shrink-0 snap-start sm:w-[46%] md:w-[calc((100%-3rem)/3)]"
           />
         ))}
       </ul>

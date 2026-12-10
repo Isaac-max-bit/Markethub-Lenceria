@@ -141,7 +141,7 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-champagne/30 bg-[#fffaf7]/85 shadow-[0_20px_50px_-42px_rgba(62,26,38,0.65)] backdrop-blur-xl">
-        <div className="mx-auto grid h-14 max-w-[1536px] grid-cols-[1fr_auto_1fr] items-center gap-x-8 px-4 xl:h-16 xl:px-8">
+        <div className="mx-auto grid h-14 max-w-[1536px] grid-cols-[1fr_auto_1fr] items-center gap-x-4 px-4 xl:h-16 xl:gap-x-8 xl:px-8">
           <div className="flex items-center">
             <button
               type="button"
@@ -154,77 +154,77 @@ export default function Navbar() {
               <Menu size={20} strokeWidth={ICON_STROKE} />
             </button>
 
-            <nav aria-label="Principal" className="hidden xl:block">
-              <ul className="flex h-full items-center gap-4">
-                {mainLinks.map((link) => {
-                  const active = isLinkActive(link.to, pathname, search);
-
-                  return (
-                    <li key={link.id} className="flex h-full items-center">
-                      <Link
-                        to={link.to}
-                        aria-current={active ? "page" : undefined}
-                        className={desktopLinkClass(active, link.highlight)}
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-
-                <li ref={moreRef} className="relative flex h-full items-center">
-                  <button
-                    type="button"
-                    onClick={() => setMoreOpen((open) => !open)}
-                    aria-expanded={moreOpen}
-                    aria-haspopup="true"
-                    className={`${desktopLinkClass(moreActive, false)} flex items-center gap-1`}
-                  >
-                    Más
-                    <ChevronDown
-                      size={14}
-                      strokeWidth={ICON_STROKE}
-                      aria-hidden="true"
-                      className={`transition-transform duration-200 ${
-                        moreOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-
-                  {moreOpen && (
-                    <ul className="absolute left-0 top-full min-w-44 border border-champagne/30 bg-[#fffaf7] py-2 shadow-[0_28px_55px_-30px_rgba(62,26,38,0.5)]">
-                      {moreLinks.map((link) => {
-                        const active = isLinkActive(link.to, pathname, search);
-
-                        return (
-                          <li key={link.id}>
-                            <Link
-                              to={link.to}
-                              aria-current={active ? "page" : undefined}
-                              className={`block px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-plum/90 transition-colors hover:bg-silk/25 hover:text-wine ${
-                                active ? "text-wine" : ""
-                              }`}
-                            >
-                              {link.label}
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </li>
-              </ul>
-            </nav>
+            <Link
+              to="/home"
+              onClick={irAlInicio}
+              aria-label="Lujo Rosado, ir al inicio"
+              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80"
+            >
+              <BrandLogo className="h-7 xl:h-8" />
+            </Link>
           </div>
 
-          <Link
-            to="/home"
-            onClick={irAlInicio}
-            aria-label="Lujo Rosado, ir al inicio"
-            className="inline-flex items-center transition-opacity hover:opacity-80"
-          >
-            <BrandLogo className="h-7 xl:h-8" />
-          </Link>
+          <nav aria-label="Principal" className="hidden xl:block">
+            <ul className="flex h-full items-center gap-4">
+              {mainLinks.map((link) => {
+                const active = isLinkActive(link.to, pathname, search);
+
+                return (
+                  <li key={link.id} className="flex h-full items-center">
+                    <Link
+                      to={link.to}
+                      aria-current={active ? "page" : undefined}
+                      className={desktopLinkClass(active, link.highlight)}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+
+              <li ref={moreRef} className="relative flex h-full items-center">
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((open) => !open)}
+                  aria-expanded={moreOpen}
+                  aria-haspopup="true"
+                  className={`${desktopLinkClass(moreActive, false)} flex items-center gap-1`}
+                >
+                  Más
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={ICON_STROKE}
+                    aria-hidden="true"
+                    className={`transition-transform duration-200 ${
+                      moreOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {moreOpen && (
+                  <ul className="absolute left-0 top-full min-w-44 border border-champagne/30 bg-[#fffaf7] py-2 shadow-[0_28px_55px_-30px_rgba(62,26,38,0.5)]">
+                    {moreLinks.map((link) => {
+                      const active = isLinkActive(link.to, pathname, search);
+
+                      return (
+                        <li key={link.id}>
+                          <Link
+                            to={link.to}
+                            aria-current={active ? "page" : undefined}
+                            className={`block px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-plum/90 transition-colors hover:bg-silk/25 hover:text-wine ${
+                              active ? "text-wine" : ""
+                            }`}
+                          >
+                            {link.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </li>
+            </ul>
+          </nav>
 
           <div className="flex items-center justify-self-end">
             <button
