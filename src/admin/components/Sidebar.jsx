@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
+  Bot,
   Package,
   Tags,
   Users,
@@ -17,6 +18,12 @@ const menuItems = [
     path: "/admin",
     icon: LayoutDashboard,
     end: true,
+  },
+  {
+    title: "Asistente",
+    path: "/admin/asistente",
+    icon: Bot,
+    soloAdmin: true,
   },
   {
     title: "Productos",

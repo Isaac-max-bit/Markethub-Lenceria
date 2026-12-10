@@ -197,26 +197,6 @@ export default function Home() {
         </div>
       </section>
 
-      <Section
-        title="Productos en descuento"
-        subtitle="Las prendas que más te gustan con precios especiales, por tiempo limitado"
-      >
-        <EstadoCatalogo
-          cargando={cargando}
-          error={error}
-          vacio={discounted.length === 0}
-          mensajeVacio="Por ahora no hay productos en descuento."
-          onReintentar={recargar}
-        >
-          <div className="mx-auto max-w-[1120px]">
-            <ProductCarousel
-              products={discounted}
-              label="Productos en descuento"
-            />
-          </div>
-        </EstadoCatalogo>
-      </Section>
-
       {/* Servicios: íconos de línea fina y títulos serif con subrayado */}
       <section className="border-y border-border/60 bg-cream">
         <ul className="mx-auto grid max-w-[1240px] grid-cols-1 divide-y divide-border/70 px-6 md:grid-cols-3 md:divide-x md:divide-y-0">
@@ -245,6 +225,26 @@ export default function Home() {
           })}
         </ul>
       </section>
+
+      <Section
+        title="Productos en descuento"
+        subtitle="Las prendas que más te gustan con precios especiales, por tiempo limitado"
+      >
+        <EstadoCatalogo
+          cargando={cargando}
+          error={error}
+          vacio={discounted.length === 0}
+          mensajeVacio="Por ahora no hay productos en descuento."
+          onReintentar={recargar}
+        >
+          <div className="mx-auto max-w-[1120px]">
+            <ProductCarousel
+              products={discounted}
+              label="Productos en descuento"
+            />
+          </div>
+        </EstadoCatalogo>
+      </Section>
 
       <Section
         title="Qué dicen nuestros clientes"

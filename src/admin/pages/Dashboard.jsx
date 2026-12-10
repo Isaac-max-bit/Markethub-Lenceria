@@ -34,7 +34,6 @@ import { formatoPrecio } from "../../api/catalogo";
 import { cerrarSesion } from "../../api/sesion";
 import { useSesion } from "../../hooks/useSesion";
 import { Indicador, Kpi, Panel } from "../components/Tarjetas";
-import ChatAsistente from "../components/ChatAsistente";
 
 // Las rutas del dashboard responden { success, mensaje, data }.
 const datosDe = (respuesta, defecto) => respuesta?.data ?? defecto;
@@ -375,8 +374,6 @@ export default function Dashboard() {
       <h1 className="font-display text-[28px] font-semibold text-ink">
         Resumen general
       </h1>
-
-      {esAdmin && <ChatAsistente />}
 
       {error && (
         <div

@@ -113,3 +113,75 @@ export const UBICACIONES = [
 ];
 
 export const PAIS_POR_DEFECTO = "Colombia";
+
+/**
+ * El perfil del cliente guarda una sola cadena de dirección, por ejemplo
+ * "Calle 1 #2-3, Bogotá, Cundinamarca". Al volver al checkout se separa la
+ * ciudad, el departamento y el país para que los campos ya estén llenos.
+ * También entiende direcciones antiguas que traían datos extra separados
+ * con "·".
+ */
+const normalizarTexto = (valor) =>
+  String(valor)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+
+export const descomponerDireccion = (texto) => {
+  const original = String(texto ?? "").trim();
+  const sinCoincidencia = {
+    direccion: original,
+    pais: PAIS_POR_DEFECTO,
+    ciudad: "",
+    departamento: "",
+  };
+
+  if (!original) return sinCoincidencia;
+
+  const segmentos = original
+    .split("·")
+    .map((segmento) => segmento.trim())
+    .filter(Boolean);
+
+  for (const segmento of segmentos) {
+    const partes = segmento
+      .split(",")
+      .map((parte) => parte.trim())
+      .filter(Boolean);
+
+    if (partes.length < 2) continue;
+
+    const ultima = normalizarTexto(partes[partes.length - 1]);
+    const penultima = normalizarTexto(partes[partes.length - 2]);
+
+    for (const ubicacion of UBICACIONES) {
+      for (const ciudad of ubicacion.ciudades) {
+        const nombre = normalizarTexto(ciudad.nombre);
+        const region = normalizarTexto(ciudad.region);
+
+        if (ultima === region && penultima === nombre) {
+          return {
+            direccion: partes.slice(0, -2).join(", ").trim(),
+            pais: ubicacion.pais,
+            ciudad: ciudad.nombre,
+            departamento: ciudad.region,
+          };
+        }
+
+        if (ultima === nombre) {
+          return {
+            direccion: partes.slice(0, -1).join(", ").trim(),
+            pais: ubicacion.pais,
+            ciudad: ciudad.nombre,
+            departamento: ciudad.region,
+          };
+        }
+      }
+    }
+  }
+
+  return sinCoincidencia;
+};
+

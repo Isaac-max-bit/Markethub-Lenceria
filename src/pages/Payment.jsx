@@ -8,7 +8,7 @@ import DescuentoCodigo from "../components/DescuentoCodigo";
 import { useCarrito } from "../context/CarritoContext";
 import { useDescuento } from "../hooks/useDescuento";
 import { useSesion } from "../hooks/useSesion";
-import { PAIS_POR_DEFECTO, UBICACIONES } from "../data/ubicaciones";
+import { UBICACIONES, descomponerDireccion } from "../data/ubicaciones";
 import OrderConfirmation from "../components/OrderConfirmation";
 
 const ICON_STROKE = 1.25;
@@ -40,17 +40,21 @@ const METODOS = [
   },
 ];
 
-const formInicial = (usuario) => ({
-  nombre: usuario?.nombre ?? "",
-  email: usuario?.email ?? "",
-  telefono: usuario?.telefono ?? "",
-  direccion: usuario?.direccion ?? "",
-  pais: PAIS_POR_DEFECTO,
-  ciudad: "",
-  departamento: "",
-  notas: "",
-  metodo_pago: "contraentrega",
-});
+const formInicial = (usuario) => {
+  const guardada = descomponerDireccion(usuario?.direccion);
+
+  return {
+    nombre: usuario?.nombre ?? "",
+    email: usuario?.email ?? "",
+    telefono: usuario?.telefono ?? "",
+    direccion: guardada.direccion,
+    pais: guardada.pais,
+    ciudad: guardada.ciudad,
+    departamento: guardada.departamento,
+    notas: "",
+    metodo_pago: "contraentrega",
+  };
+};
 
 const claseInput = (error) =>
   `mt-2 h-11 w-full border px-3 text-sm text-plum outline-none transition-colors placeholder:text-mauve ${

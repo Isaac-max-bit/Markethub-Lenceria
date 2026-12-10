@@ -10,6 +10,11 @@ import OrderTracking from "../components/OrderTracking";
 import ProductCarousel from "../components/ProductCarousel";
 import { useProductos } from "../hooks/useProductos";
 import { useSesion } from "../hooks/useSesion";
+import {
+  PAIS_POR_DEFECTO,
+  UBICACIONES,
+  descomponerDireccion,
+} from "../data/ubicaciones";
 
 const ICON = 1.25;
 
@@ -383,16 +388,183 @@ function Datos({ usuario }) {
 }
 
 function Direccion({ usuario }) {
+  const guardada = usuario.direccion
+    ? descomponerDireccion(usuario.direccion)
+    : { direccion: "", pais: PAIS_POR_DEFECTO, ciudad: "", departamento: "" };
+
+  const [editando, setEditando] = useState(false);
+  const [form, setForm] = useState(guardada);
+  const [aviso, setAviso] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+
+  const ciudades =
+    UBICACIONES.find((ubicacion) => ubicacion.pais === form.pais)?.ciudades ??
+    [];
+
+  const abrir = () => {
+    setForm(
+      usuario.direccion
+        ? descomponerDireccion(usuario.direccion)
+        : { direccion: "", pais: PAIS_POR_DEFECTO, ciudad: "", departamento: "" },
+    );
+    setAviso(null);
+    setEditando(true);
+  };
+
+  const cambiarPais = (e) => {
+    setForm({ ...form, pais: e.target.value, ciudad: "", departamento: "" });
+  };
+
+  const cambiarCiudad = (e) => {
+    const nombre = e.target.value;
+    const region =
+      ciudades.find((ciudad) => ciudad.nombre === nombre)?.region ?? "";
+
+    setForm({ ...form, ciudad: nombre, departamento: region });
+  };
+
+  const guardar = async (e) => {
+    e.preventDefault();
+
+    if (form.direccion.trim().length < 5) {
+      return setAviso({ ok: false, texto: "Escribe la dirección de envío." });
+    }
+    if (!form.pais) {
+      return setAviso({ ok: false, texto: "Selecciona tu país." });
+    }
+    if (!form.ciudad) {
+      return setAviso({ ok: false, texto: "Selecciona tu ciudad." });
+    }
+
+    const direccion = `${form.direccion.trim()}, ${form.ciudad}${
+      form.departamento ? `, ${form.departamento}` : ""
+    }`.slice(0, 200);
+
+    setGuardando(true);
+    setAviso(null);
+
+    try {
+      actualizarUsuarioSesion(await actualizarPerfil({ direccion }));
+      setEditando(false);
+      setAviso({ ok: true, texto: "Dirección guardada." });
+    } catch (err) {
+      setAviso({ ok: false, texto: err.message });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
   return (
-    <Pagina titulo="Tu dirección" descripcion="Se usará como predeterminada en tus próximos pedidos.">
-      <Editor
-        usuario={usuario}
-        textoOk="Dirección guardada."
-        textoEditar={usuario.direccion ? "Editar" : "Agregar"}
-        lectura={(u) => [["Dirección de envío", u.direccion || "Aún no has agregado una dirección."]]}
-        campos={[{ name: "direccion", label: "Dirección", placeholder: "Calle, número, barrio, ciudad" }]}
-        armar={(f) => ({ direccion: f.direccion })}
-      />
+    <Pagina
+      titulo="Tu dirección"
+      descripcion="Se usará como predeterminada en tus próximos pedidos."
+    >
+      <div className="border border-border p-6">
+        {aviso && !aviso.ok && (
+          <MensajeError className="mb-4">{aviso.texto}</MensajeError>
+        )}
+        {aviso?.ok && (
+          <p role="status" className="mb-4 text-sm text-dusty-rose">
+            {aviso.texto}
+          </p>
+        )}
+
+        {editando ? (
+          <form onSubmit={guardar} className="grid gap-5 sm:grid-cols-2">
+            <label className="block sm:col-span-2">
+              <span className={etiqueta}>Dirección</span>
+              <input
+                type="text"
+                value={form.direccion}
+                onChange={(e) => setForm({ ...form, direccion: e.target.value })}
+                placeholder="Calle, número, barrio"
+                maxLength={160}
+                className={campoClase}
+              />
+            </label>
+
+            <label className="block">
+              <span className={etiqueta}>País</span>
+              <select
+                value={form.pais}
+                onChange={cambiarPais}
+                className={campoClase}
+              >
+                {UBICACIONES.map((ubicacion) => (
+                  <option key={ubicacion.pais} value={ubicacion.pais}>
+                    {ubicacion.pais}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className={etiqueta}>Ciudad</span>
+              <select
+                value={form.ciudad}
+                onChange={cambiarCiudad}
+                className={campoClase}
+              >
+                <option value="">Selecciona tu ciudad</option>
+                {ciudades.map((ciudad) => (
+                  <option key={ciudad.nombre} value={ciudad.nombre}>
+                    {ciudad.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {form.departamento && (
+              <p className="text-sm text-mauve sm:col-span-2">
+                Departamento: {form.departamento}
+              </p>
+            )}
+
+            <div className="flex items-center gap-3 sm:col-span-2">
+              <button type="submit" disabled={guardando} className={botonClase}>
+                {guardando ? "Guardando…" : "Guardar"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditando(false)}
+                className="px-4 py-2.5 text-sm text-mauve hover:text-wine"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            <dl className="grid flex-1 gap-5 sm:grid-cols-2">
+              <div>
+                <dt className={etiqueta}>Dirección</dt>
+                <dd className="mt-1 text-sm text-plum">
+                  {guardada.direccion || "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className={etiqueta}>Ciudad</dt>
+                <dd className="mt-1 text-sm text-plum">
+                  {guardada.ciudad || "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className={etiqueta}>País</dt>
+                <dd className="mt-1 text-sm text-plum">
+                  {usuario.direccion ? guardada.pais : "—"}
+                </dd>
+              </div>
+            </dl>
+            <button
+              type="button"
+              onClick={abrir}
+              className="text-sm text-dusty-rose hover:text-wine"
+            >
+              {usuario.direccion ? "Editar" : "Agregar"}
+            </button>
+          </div>
+        )}
+      </div>
     </Pagina>
   );
 }

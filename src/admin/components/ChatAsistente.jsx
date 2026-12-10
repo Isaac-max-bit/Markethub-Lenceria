@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Bot, Check, Copy, ExternalLink, Send, X } from "lucide-react";
+import { AlertCircle, Check, Copy, ExternalLink, Send, X } from "lucide-react";
 import { APIError } from "../../api/client";
 import {
   consultarAsistente,
@@ -535,26 +535,18 @@ export default function ChatAsistente() {
 
   return (
     <section
-      aria-labelledby="titulo-asistente"
+      aria-label="Asistente de negocios"
       className="space-y-4 rounded-lg border border-border bg-card p-6"
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Bot size={20} strokeWidth={1.7} className="text-dusty-rose" aria-hidden="true" />
-          <h2 id="titulo-asistente" className="font-display text-lg font-semibold text-ink">
-            Asistente de negocios
-          </h2>
-        </div>
-        {cuota &&
-          cuota.restantes != null &&
-          Number.isFinite(Number(cuota.restantes)) &&
-          !sinCuota && (
-          <span className="text-[13px] text-muted">
+      {cuota &&
+        cuota.restantes != null &&
+        Number.isFinite(Number(cuota.restantes)) &&
+        !sinCuota && (
+          <p className="text-right text-[13px] text-muted">
             Consultas restantes hoy: {cuota.restantes}
             {cuota.limite ? ` de ${cuota.limite}` : ""}
-          </span>
+          </p>
         )}
-      </header>
 
       <div className="flex flex-wrap gap-2">
         {ACCESOS.map((acceso) => (
@@ -610,7 +602,7 @@ export default function ChatAsistente() {
 
       <div
         aria-live="polite"
-        className="max-h-[460px] space-y-4 overflow-y-auto pr-1"
+        className="max-h-[65vh] min-h-[320px] space-y-4 overflow-y-auto pr-1"
       >
         {mensajes.length === 0 && !enviando && (
           <article className="space-y-3 border-l-2 border-dusty-rose pl-4 text-sm leading-relaxed text-ink">

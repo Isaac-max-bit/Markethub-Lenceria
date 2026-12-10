@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
-import { CheckCircle2, Mail, Truck } from "lucide-react";
+import { Check, CheckCircle2, Mail, Truck } from "lucide-react";
 import { formatoPrecio } from "../api/catalogo";
-import OrderTracking from "./OrderTracking";
-import { useSeguimiento } from "../hooks/useSeguimiento";
 
 const ICON_STROKE = 1.25;
 
@@ -46,8 +44,6 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
     Number(resultado?.subtotal ?? (total + (Number(descuento?.monto) || 0))) ||
     total;
   const idPedido = pedido?.id_pedido;
-  const seguimiento = useSeguimiento(idPedido);
-  const pedidoActual = seguimiento ? { ...pedido, ...seguimiento } : pedido;
   const metodo = pedido?.metodo_pago ?? metodoPago;
   const metodoInfo = METODOS[metodo] ?? METODOS.contraentrega;
   const nombreMetodo = pedido?.metodo_pago_nombre ?? metodoInfo.nombre;
@@ -85,7 +81,17 @@ export default function OrderConfirmation({ resultado, metodoPago }) {
 
           {idPedido && (
             <div className="mt-6 border-y border-border py-4">
-              <OrderTracking pedido={pedidoActual} compacto />
+              <p className="text-xs uppercase tracking-[0.18em] text-mauve">
+                Estado
+              </p>
+              <p className="mt-2 flex items-center gap-2 text-sm font-medium text-wine">
+                <Check size={15} strokeWidth={2.2} aria-hidden="true" />
+                Pedido realizado
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-mauve">
+                Recibimos tu pedido. Te avisaremos cuando salga de nuestra
+                bodega.
+              </p>
             </div>
           )}
 
