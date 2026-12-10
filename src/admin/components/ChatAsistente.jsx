@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, Bot, Check, Copy, ExternalLink, Send, X } from "lucide-react";
 import { APIError } from "../../api/client";
 import {
@@ -311,22 +311,34 @@ export default function ChatAsistente() {
   const finRef = useRef(null);
 
   // La cuota es informativa: si falla, el chat sigue funcionando.
+  const refrescarCuota = useCallback(async ({ signal } = {}) => {
+    try {
+      const datos = await obtenerCuotaAsistente({ signal });
+      setCuota(datos);
+      return datos;
+    } catch {
+      // Sin cuota visible; no se bloquea el chat.
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
     const controlador = new AbortController();
-
     (async () => {
-      try {
-        const datos = await obtenerCuotaAsistente({
-          signal: controlador.signal,
-        });
-        if (!controlador.signal.aborted) setCuota(datos);
-      } catch {
-        // Sin cuota visible; no se bloquea el chat.
-      }
+      await refrescarCuota({ signal: controlador.signal });
     })();
-
     return () => controlador.abort();
-  }, []);
+  }, [refrescarCuota]);
+
+  // Al volver a la pestaña se consulta de nuevo: la cuota pudo renovarse.
+  useEffect(() => {
+    const alVolver = () => {
+      if (document.visibilityState === "visible") refrescarCuota();
+    };
+
+    document.addEventListener("visibilitychange", alVolver);
+    return () => document.removeEventListener("visibilitychange", alVolver);
+  }, [refrescarCuota]);
 
   useEffect(() => {
     finRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -342,6 +354,15 @@ export default function ChatAsistente() {
     cuota !== null &&
     cuota.restantes != null &&
     Number(cuota.restantes) <= 0;
+
+  // Mientras la cuota esté agotada se revisa cada minuto; si OpenRouter la
+  // renueva, el chat se habilita sin recargar la página.
+  useEffect(() => {
+    if (!sinCuota) return undefined;
+
+    const intervalo = setInterval(() => refrescarCuota(), 60000);
+    return () => clearInterval(intervalo);
+  }, [sinCuota, refrescarCuota]);
 
   const enviar = async (modo, textoEnviado) => {
     const mensaje = textoEnviado.trim();
@@ -526,12 +547,21 @@ export default function ChatAsistente() {
         </div>
         {cuota &&
           cuota.restantes != null &&
-          Number.isFinite(Number(cuota.restantes)) && (
-          <span className="text-[13px] text-muted">
-            Consultas restantes hoy: {cuota.restantes}
-            {cuota.limite ? ` de ${cuota.limite}` : ""}
-          </span>
-        )}
+          Number.isFinite(Number(cuota.restantes)) &&
+          (sinCuota ? (
+            <button
+              type="button"
+              onClick={() => refrescarCuota()}
+              className="text-[13px] text-muted underline underline-offset-2 transition-colors hover:text-ink"
+            >
+              Cuota agotada · comprobar de nuevo
+            </button>
+          ) : (
+            <span className="text-[13px] text-muted">
+              Consultas restantes hoy: {cuota.restantes}
+              {cuota.limite ? ` de ${cuota.limite}` : ""}
+            </span>
+          ))}
       </header>
 
       <div className="flex flex-wrap gap-2">
@@ -571,8 +601,18 @@ export default function ChatAsistente() {
       )}
 
       {sinCuota && (
-        <p className="text-sm text-muted">
-          Se agotó la cuota de consultas de hoy. Vuelve a intentarlo mañana.
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+          <span>
+            Se agotó la cuota gratuita de hoy. Se renueva mañana y la página la
+            comprueba sola, sin recargar.
+          </span>
+          <button
+            type="button"
+            onClick={() => refrescarCuota()}
+            className="font-medium text-accent underline underline-offset-2 hover:text-wine"
+          >
+            Comprobar ahora
+          </button>
         </p>
       )}
 
