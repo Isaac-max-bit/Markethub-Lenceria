@@ -59,7 +59,7 @@ export default function MasVendidos() {
 
   return (
     <div className="min-h-screen bg-white font-body text-plum">
-      <section className="mx-auto max-w-[1240px] px-6 pb-20 pt-6">
+      <section className="mx-auto max-w-[1400px] px-6 pb-20 pt-6">
         <h1 className="sr-only">Más vendidos</h1>
 
         <nav aria-label="Ruta de navegación">

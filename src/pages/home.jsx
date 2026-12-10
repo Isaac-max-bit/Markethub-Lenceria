@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { PackageCheck, ShieldCheck, Truck } from "lucide-react";
 import HeroCarousel from "../components/HeroCarousel";
-import ProductCard from "../components/ProductCard";
 import ProductCarousel from "../components/ProductCarousel";
 import SectionTitle from "../components/SectionTitle";
 import Aparecer from "../components/Aparecer";
@@ -163,10 +162,12 @@ export default function Home() {
             mensajeVacio="Todavía no hay productos cargados."
             onReintentar={recargar}
           >
-            <ProductCarousel
-              products={bestSellers}
-              label="Productos más vendidos"
-            />
+            <div className="mx-auto max-w-[1120px]">
+              <ProductCarousel
+                products={bestSellers}
+                label="Productos más vendidos"
+              />
+            </div>
           </EstadoCatalogo>
         </div>
       </section>
@@ -207,11 +208,12 @@ export default function Home() {
           mensajeVacio="Por ahora no hay productos en descuento."
           onReintentar={recargar}
         >
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
-            {discounted.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </ul>
+          <div className="mx-auto max-w-[1120px]">
+            <ProductCarousel
+              products={discounted}
+              label="Productos en descuento"
+            />
+          </div>
         </EstadoCatalogo>
       </Section>
 

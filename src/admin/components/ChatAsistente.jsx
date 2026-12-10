@@ -548,20 +548,12 @@ export default function ChatAsistente() {
         {cuota &&
           cuota.restantes != null &&
           Number.isFinite(Number(cuota.restantes)) &&
-          (sinCuota ? (
-            <button
-              type="button"
-              onClick={() => refrescarCuota()}
-              className="text-[13px] text-muted underline underline-offset-2 transition-colors hover:text-ink"
-            >
-              Cuota agotada · comprobar de nuevo
-            </button>
-          ) : (
-            <span className="text-[13px] text-muted">
-              Consultas restantes hoy: {cuota.restantes}
-              {cuota.limite ? ` de ${cuota.limite}` : ""}
-            </span>
-          ))}
+          !sinCuota && (
+          <span className="text-[13px] text-muted">
+            Consultas restantes hoy: {cuota.restantes}
+            {cuota.limite ? ` de ${cuota.limite}` : ""}
+          </span>
+        )}
       </header>
 
       <div className="flex flex-wrap gap-2">

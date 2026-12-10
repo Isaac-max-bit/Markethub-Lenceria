@@ -45,7 +45,8 @@ export const heroSlides = [
     alt: "Hot Sale: hasta 20% de descuento en ofertas",
     image: hero2,
     mobileImage: hero2,
-    position: "center 45%",
+    // Encuadre desde el borde superior para ver el comienzo de la foto.
+    position: "center top",
   },
 ];
 
@@ -142,10 +143,10 @@ export const discounted = desdeCatalogo([
 ]);
 
 export const editorialBanner = {
-  to: "/productos?categoria=conjuntos",
+  to: "/mas-vendidos",
   eyebrow: "Luxury collection",
   title: "Elegancia que comienza contigo",
-  cta: "Descubrir la colección",
+  cta: "Más vendidos",
   alt: "Mujer luciendo un brasier blanco de la colección",
   image: bannerEditorial,
 };

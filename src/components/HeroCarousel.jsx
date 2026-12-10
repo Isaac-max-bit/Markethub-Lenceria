@@ -86,7 +86,7 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
             type="button"
             onClick={() => goTo(current - 1)}
             aria-label="Imagen anterior"
-            className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center bg-white/80 text-2xl text-plum opacity-0 transition-all duration-300 hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
+            className="absolute left-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center bg-white/80 text-lg text-plum opacity-0 transition-all duration-300 hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
           >
             ‹
           </button>
@@ -95,7 +95,7 @@ export default function HeroCarousel({ slides, interval = 6500 }) {
             type="button"
             onClick={() => goTo(current + 1)}
             aria-label="Imagen siguiente"
-            className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center bg-white/80 text-2xl text-plum opacity-0 transition-all duration-300 hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
+            className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center bg-white/80 text-lg text-plum opacity-0 transition-all duration-300 hover:bg-white focus-visible:opacity-100 group-hover:opacity-100"
           >
             ›
           </button>

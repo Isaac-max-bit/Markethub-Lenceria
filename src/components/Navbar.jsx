@@ -160,7 +160,7 @@ export default function Navbar() {
               aria-label="Lujo Rosado, ir al inicio"
               className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80"
             >
-              <BrandLogo className="h-7 xl:h-8" />
+              <BrandLogo className="h-8 xl:h-9" />
             </Link>
           </div>
 
@@ -348,7 +348,7 @@ export default function Navbar() {
             aria-label="Lujo Rosado, ir al inicio"
             className="inline-flex items-center transition-opacity hover:opacity-80"
           >
-            <BrandLogo className="h-6" />
+            <BrandLogo className="h-7" />
           </Link>
 
           <button
