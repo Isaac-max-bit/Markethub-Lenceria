@@ -26,40 +26,39 @@ export default function Ventana({
   }, [onCerrar]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-plum/45 p-4 py-8 sm:items-center">
-      <button
-        type="button"
-        aria-label="Cerrar"
-        onClick={onCerrar}
-        className="absolute inset-0 h-full w-full"
-      />
-
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-plum/45">
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={titulo}
-        className={`relative z-10 w-full ${ancho} rounded-lg border border-border bg-card shadow-2xl shadow-plum/20`}
+        className="flex min-h-full items-center justify-center p-4 py-8"
+        onClick={onCerrar}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-          <div>
-            <h2 className="font-display text-xl font-semibold text-ink">
-              {titulo}
-            </h2>
-            {descripcion && (
-              <p className="mt-1 text-sm text-muted">{descripcion}</p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={onCerrar}
-            aria-label="Cerrar"
-            className="flex h-9 w-9 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink"
-          >
-            <X size={20} strokeWidth={1.7} />
-          </button>
-        </header>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={titulo}
+          onClick={(evento) => evento.stopPropagation()}
+          className={`relative z-10 w-full ${ancho} rounded-lg border border-border bg-card shadow-2xl shadow-plum/20`}
+        >
+          <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-ink">
+                {titulo}
+              </h2>
+              {descripcion && (
+                <p className="mt-1 text-sm text-muted">{descripcion}</p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onCerrar}
+              aria-label="Cerrar"
+              className="flex h-9 w-9 shrink-0 items-center justify-center text-muted transition-colors hover:text-ink"
+            >
+              <X size={20} strokeWidth={1.7} />
+            </button>
+          </header>
 
-        {children}
+          {children}
+        </div>
       </div>
     </div>
   );
