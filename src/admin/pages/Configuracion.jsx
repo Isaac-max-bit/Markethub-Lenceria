@@ -213,7 +213,7 @@ export default function Configuracion() {
 
           <article className="rounded-lg border border-border bg-card p-6">
             <h2 className="font-display text-lg font-semibold text-ink">
-              Asistente de tu negocio
+              Asistente de negocios
             </h2>
             <p className="mt-1 text-sm text-muted">
               Cómo quieres que suene el contenido que escribe para redes y
