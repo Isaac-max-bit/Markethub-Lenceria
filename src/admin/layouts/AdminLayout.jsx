@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import Header from "../components/Header";
+import AsistenteFlotante from "../components/AsistenteFlotante";
 
 const CLAVE_TEMA = "tema-admin";
 
@@ -51,10 +52,12 @@ export default function AdminLayout() {
           onTema={cambiarTema}
         />
 
-        <main className="flex-1 px-6 py-7 md:px-[30px]">
+        <main className="flex-1 px-6 pb-24 pt-7 md:px-[30px]">
           <Outlet />
         </main>
       </div>
+
+      <AsistenteFlotante />
     </div>
   );
 }

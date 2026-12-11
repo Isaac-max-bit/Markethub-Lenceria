@@ -83,6 +83,7 @@ export default function Header({ onMenu, oscuro, onTema }) {
             aria-expanded={abierto}
             className="flex items-center gap-3"
           >
+            <span className="sr-only">Menú de usuario</span>
             <span className="hidden text-right sm:block">
               <span className="block max-w-[180px] truncate text-sm font-medium text-ink">
                 {nombre}

@@ -345,7 +345,7 @@ export default function Dashboard() {
     return (
       <section className="space-y-5">
         <div className="h-9 w-56 animate-pulse rounded-md bg-border" />
-        <div className="grid gap-3.5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
           {Array.from({ length: 3 }).map((_, indice) => (
             <div
               key={indice}
@@ -353,7 +353,7 @@ export default function Dashboard() {
             />
           ))}
         </div>
-        <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, indice) => (
             <div
               key={indice}
@@ -361,7 +361,7 @@ export default function Dashboard() {
             />
           ))}
         </div>
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="h-[390px] animate-pulse rounded-lg bg-border" />
           <div className="h-[390px] animate-pulse rounded-lg bg-border" />
         </div>
@@ -385,20 +385,20 @@ export default function Dashboard() {
       )}
 
       {esAdmin && (
-        <div className="grid gap-3.5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
           {tarjetas.map((item) => (
             <Kpi key={item.etiqueta} {...item} />
           ))}
         </div>
       )}
 
-      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {indicadores.map((item) => (
           <Indicador key={item.etiqueta} {...item} />
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Panel
           titulo={esAdmin ? "Ventas de la semana" : "Pedidos de la semana"}
         >
@@ -508,13 +508,14 @@ export default function Dashboard() {
         </Panel>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-5">
-        <div className="lg:col-span-3">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-5">
+        <div className="min-w-0 lg:col-span-3">
           <Panel titulo="Últimos pedidos">
             {ultimosPedidos.length === 0 ? (
               <p className="mt-4 text-sm text-muted">Todavía no hay pedidos.</p>
             ) : (
-              <table className="mt-3.5 w-full border-collapse text-[15px]">
+              <div className="mt-3.5 overflow-x-auto">
+              <table className="w-full border-collapse text-[15px]">
                 <thead>
                   <tr className="border-b border-border text-left text-[13px] font-medium uppercase tracking-[0.14em] text-muted">
                     <th className="pb-2.5 font-medium">Pedido</th>
@@ -555,11 +556,12 @@ export default function Dashboard() {
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
           </Panel>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <Panel titulo="Stock bajo">
             {stockBajo.length === 0 ? (
               <p className="mt-4 text-sm text-muted">

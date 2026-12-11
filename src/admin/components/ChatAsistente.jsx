@@ -298,7 +298,7 @@ function Formato({ texto }) {
 
 // ---------- Componente principal ----------
 
-export default function ChatAsistente() {
+export default function ChatAsistente({ panel = false }) {
   const [mensajes, setMensajes] = useState([]);
   const [entrada, setEntrada] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -533,21 +533,17 @@ export default function ChatAsistente() {
     enviar("general", entrada);
   };
 
-  return (
-    <section
-      aria-label="Asistente de negocios"
-      className="space-y-4 rounded-lg border border-border bg-card p-6"
-    >
-      {cuota &&
-        cuota.restantes != null &&
-        Number.isFinite(Number(cuota.restantes)) &&
-        !sinCuota && (
-          <p className="text-right text-[13px] text-muted">
-            Consultas restantes hoy: {cuota.restantes}
-            {cuota.limite ? ` de ${cuota.limite}` : ""}
-          </p>
-        )}
+  const Raiz = panel ? "div" : "section";
 
+  return (
+    <Raiz
+      {...(panel ? {} : { "aria-label": "Asistente de negocios" })}
+      className={
+        panel
+          ? "flex h-full min-h-0 flex-col gap-3 p-4"
+          : "space-y-4 rounded-lg border border-border bg-card p-6"
+      }
+    >
       <div className="flex flex-wrap gap-2">
         {ACCESOS.map((acceso) => (
           <button
@@ -587,8 +583,8 @@ export default function ChatAsistente() {
       {sinCuota && (
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
           <span>
-            Se agotó la cuota gratuita de hoy. Se renueva mañana y la página la
-            comprueba sola, sin recargar.
+            Se agotaron las consultas de hoy. Se renuevan mañana y la página
+            las comprueba sola, sin recargar.
           </span>
           <button
             type="button"
@@ -602,7 +598,9 @@ export default function ChatAsistente() {
 
       <div
         aria-live="polite"
-        className="max-h-[65vh] min-h-[320px] space-y-4 overflow-y-auto pr-1"
+        className={`${
+          panel ? "min-h-0 flex-1" : "max-h-[65vh] min-h-[320px]"
+        } space-y-4 overflow-y-auto pr-1`}
       >
         {mensajes.length === 0 && !enviando && (
           <article className="space-y-3 border-l-2 border-dusty-rose pl-4 text-sm leading-relaxed text-ink">
@@ -793,6 +791,6 @@ export default function ChatAsistente() {
           Enviar
         </button>
       </form>
-    </section>
+    </Raiz>
   );
 }

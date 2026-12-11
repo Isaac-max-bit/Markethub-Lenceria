@@ -460,7 +460,7 @@ export default function ProductDetail() {
                 onClick={agregarAlCarrito}
                 disabled={!puedeAgregar || agregando}
                 style={{ borderRadius: "9999px" }}
-                className="h-11 flex-1 bg-wine px-6 text-xs font-medium uppercase tracking-wide text-white transition-colors hover:bg-dusty-rose disabled:cursor-not-allowed disabled:bg-petal disabled:text-wine/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dusty-rose"
+                className="h-11 bg-wine px-6 text-xs font-medium uppercase tracking-wide text-white sm:flex-1 transition-colors hover:bg-dusty-rose disabled:cursor-not-allowed disabled:bg-petal disabled:text-wine/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dusty-rose"
               >
                 {agregando
                   ? "Agregando…"

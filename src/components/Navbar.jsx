@@ -226,7 +226,7 @@ export default function Navbar() {
             </ul>
           </nav>
 
-          <div className="flex items-center justify-self-end">
+          <div className="col-start-3 flex items-center justify-self-end">
             <button
               type="button"
               onClick={() => setSearchOpen((open) => !open)}
