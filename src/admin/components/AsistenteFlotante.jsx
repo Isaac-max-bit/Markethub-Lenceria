@@ -11,8 +11,9 @@ import ChatAsistente from "./ChatAsistente";
 // - Escritorio: el panel no bloquea la página; Escape lo cierra y el foco
 //   vuelve al botón.
 // - Celular: el panel ocupa toda la pantalla y mantiene el foco adentro.
-// - La conversación no se pierde al cambiar de sección: el chat se monta la
-//   primera vez que se abre y ya no se desmonta.
+// - La conversación no se pierde al cambiar de sección: el hilo vive en un
+//   almacén compartido (chatCompartido.js) junto con la página /admin/asistente,
+//   así que al maximizar el chat continúa donde iba.
 // - En /admin/asistente (la página a pantalla completa) no se muestra.
 
 const CONSULTA_ESCRITORIO = "(min-width: 768px)";
@@ -86,8 +87,8 @@ export default function AsistenteFlotante() {
     };
   }, [abierto, visible, escritorio]);
 
-  // En /admin/asistente solo se oculta: el chat queda montado para no perder
-  // la conversación al volver a otra sección.
+  // En /admin/asistente solo se oculta: el chat queda montado y el hilo se
+  // comparte con la página, así que la conversación continúa donde iba.
   if (!visible && !montado) return null;
 
   return (
@@ -148,7 +149,11 @@ export default function AsistenteFlotante() {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1">{montado && <ChatAsistente panel />}</div>
+        <div className="min-h-0 flex-1">
+          {montado && (
+            <ChatAsistente panel activo={visible && abierto} />
+          )}
+        </div>
       </div>
     </>
   );

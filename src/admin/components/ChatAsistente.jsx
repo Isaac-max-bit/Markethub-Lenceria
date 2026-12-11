@@ -7,6 +7,17 @@ import {
   obtenerCuotaAsistente,
   responderCompetidor,
 } from "../../api/asistente";
+import {
+  fijarBorrador,
+  fijarCuota,
+  fijarEntrada,
+  fijarEnviando,
+  fijarError,
+  fijarMensajes,
+  prepararChat,
+  useChatCompartido,
+} from "./chatCompartido";
+import { useSesion } from "../../hooks/useSesion";
 
 // Accesos rápidos: cada uno envía una consulta predefinida con su modo.
 const ACCESOS = [
@@ -298,15 +309,28 @@ function Formato({ texto }) {
 
 // ---------- Componente principal ----------
 
-export default function ChatAsistente({ panel = false }) {
-  const [mensajes, setMensajes] = useState([]);
-  const [entrada, setEntrada] = useState("");
-  const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState(null);
-  const [cuota, setCuota] = useState(null);
+export default function ChatAsistente({ panel = false, activo = true }) {
+  // El hilo vive fuera del componente (ver chatCompartido.js) para que el
+  // panel flotante y la página completa muestren la misma conversación.
+  const usuario = useSesion();
+  const dueno = usuario?.id_usuario ?? null;
+
+  const { mensajes, entrada, enviando, error, cuota, borrador } =
+    useChatCompartido(dueno);
+
+  useEffect(() => {
+    prepararChat(dueno);
+  }, [dueno]);
+
+  const setMensajes = fijarMensajes;
+  const setEntrada = fijarEntrada;
+  const setEnviando = fijarEnviando;
+  const setError = fijarError;
+  const setCuota = fijarCuota;
+  const setBorrador = fijarBorrador;
+
   const [copiadoId, setCopiadoId] = useState(null);
   const [accionEnCurso, setAccionEnCurso] = useState(null);
-  const [borrador, setBorrador] = useState(null);
   const parcialRef = useRef("");
   const finRef = useRef(null);
 
@@ -320,35 +344,40 @@ export default function ChatAsistente({ panel = false }) {
       // Sin cuota visible; no se bloquea el chat.
       return null;
     }
-  }, []);
+  }, [setCuota]);
 
   useEffect(() => {
+    if (!activo) return undefined;
+
     const controlador = new AbortController();
     (async () => {
       await refrescarCuota({ signal: controlador.signal });
     })();
     return () => controlador.abort();
-  }, [refrescarCuota]);
+  }, [refrescarCuota, activo]);
 
   // Al volver a la pestaña se consulta de nuevo: la cuota pudo renovarse.
   useEffect(() => {
+    if (!activo) return undefined;
+
     const alVolver = () => {
       if (document.visibilityState === "visible") refrescarCuota();
     };
 
     document.addEventListener("visibilitychange", alVolver);
     return () => document.removeEventListener("visibilitychange", alVolver);
-  }, [refrescarCuota]);
+  }, [refrescarCuota, activo]);
 
   useEffect(() => {
+    if (!activo) return;
     finRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [mensajes.length, enviando]);
+  }, [mensajes.length, enviando, activo]);
 
   useEffect(() => {
-    if (borrador?.texto) {
+    if (activo && borrador?.texto) {
       finRef.current?.scrollIntoView({ behavior: "auto", block: "nearest" });
     }
-  }, [borrador?.texto]);
+  }, [borrador?.texto, activo]);
 
   const sinCuota =
     cuota !== null &&
@@ -358,11 +387,11 @@ export default function ChatAsistente({ panel = false }) {
   // Mientras la cuota esté agotada se revisa cada minuto; si OpenRouter la
   // renueva, el chat se habilita sin recargar la página.
   useEffect(() => {
-    if (!sinCuota) return undefined;
+    if (!activo || !sinCuota) return undefined;
 
     const intervalo = setInterval(() => refrescarCuota(), 60000);
     return () => clearInterval(intervalo);
-  }, [sinCuota, refrescarCuota]);
+  }, [activo, sinCuota, refrescarCuota]);
 
   const enviar = async (modo, textoEnviado) => {
     const mensaje = textoEnviado.trim();
