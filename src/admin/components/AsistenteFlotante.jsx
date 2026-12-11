@@ -102,7 +102,7 @@ export default function AsistenteFlotante() {
             setAbierto(true);
           }}
           aria-haspopup="dialog"
-          aria-label="Abrir el asistente de negocios"
+          aria-label="Abrir el asistente de tu negocio"
           className="fixed bottom-5 right-5 z-[45] inline-flex items-center gap-2 rounded-full bg-solid px-4 py-3 text-sm font-medium text-silk shadow-lg transition-transform hover:-translate-y-0.5 md:bottom-6 md:right-6"
         >
           <Bot size={20} strokeWidth={1.8} aria-hidden="true" />
@@ -113,7 +113,7 @@ export default function AsistenteFlotante() {
       <div
         ref={panelRef}
         role="dialog"
-        aria-label="Asistente de negocios"
+        aria-label="Asistente de tu negocio"
         aria-modal={!escritorio}
         tabIndex={-1}
         className={`fixed inset-y-0 right-0 z-[45] flex w-full flex-col border-l border-border bg-card shadow-2xl outline-none transition-[transform,visibility] duration-300 md:w-[460px] ${
@@ -125,7 +125,7 @@ export default function AsistenteFlotante() {
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
           <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
             <Bot size={18} strokeWidth={1.8} className="text-dusty-rose" aria-hidden="true" />
-            Asistente de negocios
+            Asistente de tu negocio
           </h2>
 
           <div className="flex items-center gap-1">

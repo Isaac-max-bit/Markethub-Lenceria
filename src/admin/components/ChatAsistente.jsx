@@ -566,7 +566,7 @@ export default function ChatAsistente({ panel = false, activo = true }) {
 
   return (
     <Raiz
-      {...(panel ? {} : { "aria-label": "Asistente de negocios" })}
+      {...(panel ? {} : { "aria-label": "Asistente de tu negocio" })}
       className={
         panel
           ? "flex h-full min-h-0 flex-col gap-3 p-4"
