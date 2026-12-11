@@ -50,7 +50,7 @@ export default function Header({ onMenu, oscuro, onTema }) {
         type="button"
         onClick={onMenu}
         aria-label="Mostrar u ocultar el menú"
-        className={iconButton}
+        className={`${iconButton} md:hidden`}
       >
         <Menu size={22} strokeWidth={1.6} />
       </button>

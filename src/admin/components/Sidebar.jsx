@@ -67,7 +67,7 @@ export default function Sidebar({ abierto }) {
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-2.5 transition-[margin] duration-300 md:sticky md:top-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-2.5 transition-[margin] duration-300 md:sticky md:top-0 md:ml-0 ${
         abierto ? "ml-0" : "-ml-72"
       }`}
     >
