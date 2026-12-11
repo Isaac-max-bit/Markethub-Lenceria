@@ -55,7 +55,7 @@ export default function Header({ onMenu, oscuro, onTema }) {
         <Menu size={22} strokeWidth={1.6} />
       </button>
 
-      <div className="flex shrink-0 items-center gap-5">
+      <div className="ml-auto flex shrink-0 items-center gap-5">
         <button
           type="button"
           onClick={onTema}
