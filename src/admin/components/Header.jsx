@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, LogOut, Menu, Moon, Sun, User } from "lucide-react";
+import { Bell, LogOut, Menu, Moon, Sun } from "lucide-react";
+import { BrandInicial } from "../../components/BrandLogo";
 import { useSesion } from "../../hooks/useSesion";
 import { cerrarSesion } from "../../api/sesion";
 
@@ -96,7 +97,7 @@ export default function Header({ onMenu, oscuro, onTema }) {
               aria-hidden="true"
               className="flex h-12 w-12 items-center justify-center rounded-full bg-dusty-rose text-white"
             >
-              <User size={22} strokeWidth={1.6} />
+              <BrandInicial className="h-8 w-8" />
             </span>
           </button>
 
